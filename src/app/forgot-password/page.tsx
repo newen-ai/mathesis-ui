@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { BrandCornerLogo } from "@/components/ui/BrandCornerLogo";
 import { normalizeEmailInput } from "@/lib/utils/email";
-import { ServiceErrorPopup } from "@/components/ui/ServiceErrorPopup";
 import { requestPasswordReset } from "@/lib/api/auth";
-import { formatApiErrorDetails } from "@/lib/api/client";
+import { toast } from "sonner";
 import { getCaptchaErrorMessage, getRateLimitMessage } from "@/lib/i18n/auth-errors";
 import { useTurnstile } from "@/components/auth/TurnstileWidget";
 
@@ -28,11 +27,6 @@ export default function ForgotPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const captcha = useTurnstile("flex justify-center");
-  const [popupInfo, setPopupInfo] = useState<{
-    title: string;
-    message: string;
-    details?: string;
-  } | null>(null);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -61,12 +55,14 @@ export default function ForgotPasswordPage() {
     captcha.reset();
 
     if (!result.success) {
-      setPopupInfo({
-        title: t("common.serviceErrorTitle"),
-        message: getRateLimitMessage(result.details) ?? getCaptchaErrorMessage(result.details) ?? result.message,
-        details: formatApiErrorDetails(result.details, result.status),
-      });
       setIsSubmitting(false);
+      // CAPTCHA errors are shown under the widget; anything else goes to a toast.
+      const captchaError = getCaptchaErrorMessage(result.details);
+      if (captchaError) {
+        setErrors({ captcha: captchaError });
+        return;
+      }
+      toast.error(getRateLimitMessage(result.details) ?? t("serviceError"), { duration: 6000 });
       return;
     }
 
@@ -75,14 +71,6 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <ServiceErrorPopup
-        isOpen={popupInfo !== null}
-        title={popupInfo?.title ?? ""}
-        message={popupInfo?.message ?? ""}
-        details={popupInfo?.details}
-        onClose={() => setPopupInfo(null)}
-      />
-
       <main
         className="min-h-screen"
         style={{ backgroundColor: "var(--background)", color: "var(--text-primary)" }}

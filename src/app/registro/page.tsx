@@ -6,15 +6,16 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { register } from "@/lib/api/auth";
 import { getCurrentLegalVersions, LEGAL_PAGE_PATHS } from "@/lib/api/legal";
-import { formatApiErrorDetails } from "@/lib/api/client";
+import { getInvalidFields } from "@/lib/api/validation-errors";
 import { getCaptchaErrorMessage, getRateLimitMessage } from "@/lib/i18n/auth-errors";
+import { getPasswordPolicyMessage } from "@/lib/i18n/password-errors";
 import { useTurnstile } from "@/components/auth/TurnstileWidget";
 import { useRedirectIfAuthenticated } from "@/lib/auth/useRedirectIfAuthenticated";
 import { PasswordInput } from "@/components/ui/PasswordInput";
-import { ServiceErrorPopup } from "@/components/ui/ServiceErrorPopup";
 import { BrandCornerLogo } from "@/components/ui/BrandCornerLogo";
 import { normalizeEmailInput } from "@/lib/utils/email";
 import { HOME_PATH } from "@/lib/routes";
+import { toast } from "sonner";
 
 type ValidationErrors = {
   firstName?: string;
@@ -26,8 +27,10 @@ type ValidationErrors = {
   confirmPassword?: string;
   terms?: string;
   captcha?: string;
-  general?: string;
 };
+
+// Step 2 fields that show their own error under the input when the backend rejects them.
+const STEP2_FIELDS = ["firstName", "lastName", "password"] as const;
 
 function getLegalOutdatedVersions(details: unknown): { termsVersion: string; privacyVersion: string } | null {
   const value = details as { code?: unknown; currentVersions?: { terms?: unknown; privacy?: unknown } } | null;
@@ -72,11 +75,6 @@ export default function RegistroPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
-  const [popupInfo, setPopupInfo] = useState<{
-    title: string;
-    message: string;
-    details?: string;
-  } | null>(null);
 
   const { isChecking: isCheckingSession, isAuthenticated } = useRedirectIfAuthenticated(HOME_PATH);
 
@@ -134,8 +132,9 @@ export default function RegistroPage() {
       nextErrors.lastName = t("register.errors.lastNameRequired");
     }
 
-    if (!password || password.length < 8) {
-      nextErrors.password = t("register.errors.passwordTooShort");
+    const passwordError = getPasswordPolicyMessage(password);
+    if (passwordError) {
+      nextErrors.password = passwordError;
     }
     if (confirmPassword !== password) {
       nextErrors.confirmPassword = t("register.errors.passwordMismatch");
@@ -175,14 +174,26 @@ export default function RegistroPage() {
         setIsSubmitting(false);
         return;
       }
-      const message = getRateLimitMessage(result.details) ?? getCaptchaErrorMessage(result.details) ?? result.message;
-      setErrors({ general: message });
-      setPopupInfo({
-        title: t("common.serviceErrorTitle"),
-        message,
-        details: formatApiErrorDetails(result.details, result.status),
-      });
       setIsSubmitting(false);
+
+      // Errors tied to a field are shown under it; anything else goes to a toast.
+      const captchaError = getCaptchaErrorMessage(result.details);
+      if (captchaError) {
+        setErrors({ captcha: captchaError });
+        return;
+      }
+      const invalidFields = getInvalidFields(result.details);
+      const fieldErrors: ValidationErrors = {};
+      for (const field of STEP2_FIELDS) {
+        if (!invalidFields.includes(field)) continue;
+        fieldErrors[field] =
+          (field === "password" ? getPasswordPolicyMessage(password) : null) ?? t("invalidField");
+      }
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
+        return;
+      }
+      toast.error(getRateLimitMessage(result.details) ?? t("serviceError"), { duration: 6000 });
       return;
     }
 
@@ -198,14 +209,6 @@ export default function RegistroPage() {
 
   return (
     <>
-      <ServiceErrorPopup
-        isOpen={popupInfo !== null}
-        title={popupInfo?.title ?? ""}
-        message={popupInfo?.message ?? ""}
-        details={popupInfo?.details}
-        onClose={() => setPopupInfo(null)}
-      />
-
       <main className="flex h-dvh flex-col bg-[#FAF8F5] lg:bg-white">
         <div className="flex flex-1 flex-col overflow-hidden lg:flex-row">
           {/* Navy: header en mobile / columna de marca a pantalla completa en desktop */}
@@ -491,15 +494,25 @@ export default function RegistroPage() {
                       autoComplete="new-password"
                       placeholder={t("register.passwordPlaceholder")}
                       value={password}
-                      onChange={(event) => setPassword(event.target.value)}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setPassword(value);
+                        // Once an error is shown, update it while typing so it goes away when the password is valid.
+                        if (errors.password) {
+                          setErrors((current) => ({ ...current, password: getPasswordPolicyMessage(value) ?? undefined }));
+                        }
+                      }}
                       aria-invalid={Boolean(errors.password)}
+                      aria-describedby={errors.password ? "password-error" : undefined}
                       className="w-full rounded-lg border-[1.5px] border-[#E8E5E0] bg-white px-3.5 py-2 text-sm text-[#1A1A1A] outline-none transition focus:border-[#C9A84C]"
                     />
                     <p className="text-[0.7rem] leading-relaxed text-[#666666]">
                       {t("register.passwordHelp")}
                     </p>
                     {errors.password ? (
-                      <p className="text-xs font-medium text-[var(--danger-500)]">{errors.password}</p>
+                      <p id="password-error" className="text-xs font-medium text-[var(--danger-500)]">
+                        {errors.password}
+                      </p>
                     ) : null}
                   </div>
 
@@ -557,12 +570,6 @@ export default function RegistroPage() {
                   {captcha.widget}
                   {errors.captcha ? (
                     <p className="text-center text-xs font-medium text-[var(--danger-500)]">{errors.captcha}</p>
-                  ) : null}
-
-                  {errors.general ? (
-                    <p className="rounded-lg border border-[var(--danger-line)] bg-[var(--danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--danger-500)]">
-                      {errors.general}
-                    </p>
                   ) : null}
 
                   <button
