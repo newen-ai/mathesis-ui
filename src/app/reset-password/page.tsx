@@ -5,12 +5,13 @@ import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { PasswordInput } from "@/components/ui/PasswordInput";
-import { ServiceErrorPopup } from "@/components/ui/ServiceErrorPopup";
 import { BrandCornerLogo } from "@/components/ui/BrandCornerLogo";
 import { resetPassword } from "@/lib/api/auth";
-import { formatApiErrorDetails } from "@/lib/api/client";
+import { getInvalidFields } from "@/lib/api/validation-errors";
 import { getRateLimitMessage } from "@/lib/i18n/auth-errors";
+import { getPasswordPolicyMessage } from "@/lib/i18n/password-errors";
 import { evaluatePasswordStrength } from "@/lib/utils/password";
+import { toast } from "sonner";
 
 type ValidationErrors = {
   token?: string;
@@ -34,11 +35,6 @@ function ResetPasswordContent() {
   const [didSucceed, setDidSucceed] = useState(false);
   const [secondsUntilRedirect, setSecondsUntilRedirect] = useState(2);
   const [errors, setErrors] = useState<ValidationErrors>({});
-  const [popupInfo, setPopupInfo] = useState<{
-    title: string;
-    message: string;
-    details?: string;
-  } | null>(null);
 
   const strength = evaluatePasswordStrength(password);
 
@@ -78,9 +74,9 @@ function ResetPasswordContent() {
       nextErrors.token = t("resetPassword.invalidToken");
     }
 
-    if (!strength.meetsPolicy) {
-      nextErrors.password =
-        t("resetPassword.passwordPolicyError");
+    const passwordError = getPasswordPolicyMessage(password);
+    if (passwordError) {
+      nextErrors.password = passwordError;
     }
 
     if (!confirmPassword || confirmPassword !== password) {
@@ -101,12 +97,19 @@ function ResetPasswordContent() {
     });
 
     if (!result.success) {
-      setPopupInfo({
-        title: t("common.serviceErrorTitle"),
-        message: getRateLimitMessage(result.details) ?? result.message,
-        details: formatApiErrorDetails(result.details, result.status),
-      });
       setIsSubmitting(false);
+      // A password the backend rejects is shown under the input; anything else goes to a toast.
+      if (getInvalidFields(result.details).includes("newPassword")) {
+        setErrors({ password: getPasswordPolicyMessage(password) ?? t("invalidField") });
+        return;
+      }
+      const rateLimited = getRateLimitMessage(result.details);
+      // Any other 400 here is "Invalid or expired reset token": shown where the link error goes.
+      if (!rateLimited && result.status === 400) {
+        setErrors({ token: t("resetPassword.invalidToken") });
+        return;
+      }
+      toast.error(rateLimited ?? t("serviceError"), { duration: 6000 });
       return;
     }
 
@@ -117,14 +120,6 @@ function ResetPasswordContent() {
 
   return (
     <>
-      <ServiceErrorPopup
-        isOpen={popupInfo !== null}
-        title={popupInfo?.title ?? ""}
-        message={popupInfo?.message ?? ""}
-        details={popupInfo?.details}
-        onClose={() => setPopupInfo(null)}
-      />
-
       <main
         className="min-h-screen"
         style={{ backgroundColor: "var(--background)", color: "var(--text-primary)" }}
@@ -223,7 +218,14 @@ function ResetPasswordContent() {
                     autoComplete="new-password"
                     placeholder={t("resetPassword.newPasswordPlaceholder")}
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setPassword(value);
+                      // Once an error is shown, update it while typing so it goes away when the password is valid.
+                      if (errors.password) {
+                        setErrors((current) => ({ ...current, password: getPasswordPolicyMessage(value) ?? undefined }));
+                      }
+                    }}
                     aria-invalid={Boolean(errors.password)}
                     aria-describedby={errors.password ? "password-error" : "password-help"}
                     className="rounded-2xl border-[1.5px] px-5 py-3 text-base outline-none transition lg:rounded-lg lg:px-3.5 lg:py-2.5 lg:text-sm"

@@ -39,3 +39,18 @@ export function evaluatePasswordStrength(password: string): PasswordStrengthResu
     strength,
   };
 }
+
+export type PasswordRequirement = "minLength" | "upper" | "lower" | "number" | "special";
+
+// Requirements of the backend password policy that the password does not meet yet, in display order.
+export function getMissingPasswordRequirements(password: string): PasswordRequirement[] {
+  const result = evaluatePasswordStrength(password);
+  const checks: [PasswordRequirement, boolean][] = [
+    ["minLength", result.hasMinLength],
+    ["upper", result.hasUpper],
+    ["lower", result.hasLower],
+    ["number", result.hasNumber],
+    ["special", result.hasSpecial],
+  ];
+  return checks.filter(([, met]) => !met).map(([requirement]) => requirement);
+}
