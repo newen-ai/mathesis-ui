@@ -11,6 +11,8 @@ export type AteneoUserSummary = {
   lastName: string | null;
   profileImageUrl: string | null;
   initials: string;
+  // Deleted account (shown as "Usuario eliminado"): render the name without a profile link. Optional while older backends are deployed.
+  isDeleted?: boolean;
 };
 
 export type AteneoGroup = {
@@ -46,6 +48,8 @@ export type AteneoGroupMember = {
   lastName: string | null;
   profileImageUrl: string | null;
   initials: string;
+  // Deleted account (shown as "Usuario eliminado"): render the name without a profile link. Optional while older backends are deployed.
+  isDeleted?: boolean;
   isAdmin: boolean;
   isOwner: boolean;
   isPinned: boolean;
@@ -58,6 +62,8 @@ export type AteneoGroupExpulsion = {
   lastName: string | null;
   profileImageUrl: string | null;
   initials: string;
+  // Deleted account (shown as "Usuario eliminado"): render the name without a profile link. Optional while older backends are deployed.
+  isDeleted?: boolean;
   reason: string | null;
   kickedAt: string;
   kickedBy: AteneoUserSummary;

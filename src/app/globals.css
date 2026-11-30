@@ -520,6 +520,14 @@ html {
   color: var(--brand-800);
 }
 
+/* Pages with a fixed light background (they ignore the theme, e.g. /registro): keep the light-mode
+   Terracota so errors stay readable when dark mode is on (dark mode's danger is a pale pink for navy). */
+.light-status-colors {
+  --danger-500: #a6432e;
+  --danger-soft: #f8ece9;
+  --danger-line: #e6c3bb;
+}
+
 .sophium-spin {
   animation: spin 0.8s linear infinite;
 }

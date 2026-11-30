@@ -890,7 +890,7 @@ export function AteneoTopicDiscussion({ groupId, topicId }: AteneoTopicDiscussio
 
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-scale-5 font-semibold text-[var(--heading-primary)]">
-              <UserProfileLink userId={topic.author.userId}>{topicAuthorName}</UserProfileLink>
+              <UserProfileLink userId={topic.author.isDeleted ? null : topic.author.userId}>{topicAuthorName}</UserProfileLink>
             </h2>
           </div>
 
@@ -1060,7 +1060,7 @@ export function AteneoTopicDiscussion({ groupId, topicId }: AteneoTopicDiscussio
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
                             <p className={`font-semibold ${comment.isDeletedPlaceholder ? "text-[var(--text-secondary)]" : "text-[var(--heading-primary)]"}`}>
-                              <UserProfileLink userId={comment.isDeletedPlaceholder ? null : comment.author.userId}>
+                              <UserProfileLink userId={comment.isDeletedPlaceholder || comment.author.isDeleted ? null : comment.author.userId}>
                                 {fullName(comment, deletedCommentLabel)}
                               </UserProfileLink>
                             </p>

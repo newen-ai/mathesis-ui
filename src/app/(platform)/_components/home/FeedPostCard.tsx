@@ -170,7 +170,7 @@ export function FeedPostCard({
 							<div>
 								<div className="flex flex-wrap items-center gap-2">
 									<p className="text-[1.1rem] font-semibold text-[var(--text-primary)]">
-									<UserProfileLink userId={post.authorUserId}>{authorName}</UserProfileLink>
+									<UserProfileLink userId={post.author.isDeleted ? null : post.authorUserId}>{authorName}</UserProfileLink>
 								</p>
 								</div>
 								{authorMeta ? (
