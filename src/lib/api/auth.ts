@@ -333,6 +333,25 @@ export async function changePassword(
 	}
 }
 
+// Deletes the signed-in account (backend POST /auth/delete-account, which also clears the session cookie).
+// `confirmation` must be the word the user typed ("ELIMINAR"). Wrong password: details.code INVALID_PASSWORD.
+export async function deleteAccount(input: { password: string; confirmation: string }): Promise<AuthServiceResponse> {
+	try {
+		const response = await apiRequest("/auth/delete-account", {
+			method: "POST",
+			body: { password: input.password, confirmation: input.confirmation },
+		});
+
+		return parseServiceResponse(response, "Respuesta inválida del servicio de cuenta.");
+	} catch {
+		return {
+			success: false,
+			message: "No pudimos conectar con el servicio de cuenta.",
+			details: "Error de red o CORS.",
+		};
+	}
+}
+
 export async function getSessionState(): Promise<SessionState> {
 	try {
 		const sessionResponse = await apiRequest("/auth/session");

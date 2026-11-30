@@ -27,5 +27,42 @@
   "aria": {
     "toggleDarkMode": "Cambiar modo oscuro",
     "appLanguage": "Idioma de la app"
+  },
+  "deleteAccount": {
+    "title": "Eliminar cuenta",
+    "eyebrow": "Acciones de cuenta",
+    "panelTitle": "Antes de irte, leé esto.",
+    "intro": "Eliminar tu cuenta es inmediato y no se puede deshacer.",
+    "loseTitle": "Qué se borra",
+    "lose": [
+      "Tu perfil: nombre, foto, experiencia, educación y emprendimientos.",
+      "Tus conexiones, bloqueos, notificaciones e insignias.",
+      "Tu acceso a la beta: si volvés, vas a tener que pedirlo de nuevo."
+    ],
+    "keepTitle": "Qué queda",
+    "keep": [
+      "Lo que publicaste (publicaciones, temas, comentarios y mensajes) sigue visible como \"Usuario eliminado\", sin tu nombre ni tu foto.",
+      "Los grupos del Ateneo que creaste pasan a otro administrador o al miembro más antiguo."
+    ],
+    "contentHint": "Si querés borrar algo que publicaste, hacelo antes de eliminar la cuenta.",
+    "passwordLabel": "Contraseña actual",
+    "confirmLabel": "Escribí {{word}} para confirmar",
+    "submit": "Eliminar mi cuenta",
+    "submitting": "Eliminando...",
+    "cancel": "Cancelar",
+    "errors": {
+      "passwordRequired": "Ingresá tu contraseña actual.",
+      "passwordInvalid": "La contraseña no es correcta.",
+      "confirmMismatch": "Escribí {{word}} en mayúsculas para confirmar.",
+      "adminBlocked": "Las cuentas de administrador no se pueden eliminar desde acá. Escribinos a contact@sophium.social.",
+      "generic": "No pudimos eliminar tu cuenta. Probá de nuevo en unos minutos."
+    }
+  },
+  "accountDeleted": {
+    "eyebrow": "Cuenta eliminada",
+    "title": "Tu cuenta fue eliminada",
+    "description": "Borramos tus datos personales y tu perfil. Te enviamos un mail de confirmación.",
+    "comeBack": "Si algún día querés volver, podés registrarte de nuevo con el mismo mail.",
+    "goHome": "Ir al inicio"
   }
 }

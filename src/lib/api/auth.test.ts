@@ -3,6 +3,7 @@ import { mockFetch } from "@/test/fetch-mock";
 import {
   changePassword,
   completeWelcomeOnboarding,
+  deleteAccount,
   getSessionAccessDecision,
   getSessionState,
   getSessionUserId,
@@ -31,6 +32,7 @@ describe("auth service calls", () => {
     ["verifyEmail", () => verifyEmail("a b&c"), "GET", "/auth/confirm?token=a%20b%26c", undefined],
     ["resetPassword", () => resetPassword({ token: "t", newPassword: "N3w!" }), "POST", "/auth/confirm-reset", { token: "t", newPassword: "N3w!" }],
     ["changePassword", () => changePassword({ currentPassword: "a", newPassword: "b" }), "POST", "/auth/change-password", { currentPassword: "a", newPassword: "b" }],
+    ["deleteAccount", () => deleteAccount({ password: "a", confirmation: "ELIMINAR" }), "POST", "/auth/delete-account", { password: "a", confirmation: "ELIMINAR" }],
     ["completeWelcomeOnboarding", () => completeWelcomeOnboarding(), "POST", "/auth/onboarding/complete", undefined],
     ["logout", () => logout(), "POST", "/auth/logout", undefined],
   ] as const)("%s calls the backend contract", async (_name, call, method, path, body) => {
@@ -52,6 +54,7 @@ describe("auth service calls", () => {
     ["verifyEmail", () => verifyEmail("t"), "No pudimos confirmar tu correo."],
     ["resetPassword", () => resetPassword({ token: "t", newPassword: "n" }), "No pudimos restablecer tu contraseña."],
     ["changePassword", () => changePassword({ currentPassword: "a", newPassword: "b" }), "No pudimos cambiar tu contraseña."],
+    ["deleteAccount", () => deleteAccount({ password: "a", confirmation: "ELIMINAR" }), "No pudimos conectar con el servicio de cuenta."],
     ["completeWelcomeOnboarding", () => completeWelcomeOnboarding(), "No pudimos completar tu bienvenida."],
     ["logout", () => logout(), "No pudimos conectar con el servicio de logout."],
   ] as const)("%s turns network failures into a friendly error", async (_name, call, message) => {

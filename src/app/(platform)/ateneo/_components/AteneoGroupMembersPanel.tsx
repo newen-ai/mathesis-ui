@@ -526,7 +526,7 @@ export function AteneoGroupMembersPanel({ groupId }: AteneoGroupMembersPanelProp
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h2 className="truncate text-scale-3 font-semibold text-[var(--heading-primary)]">
-                    <UserProfileLink userId={member.userId}>{fullName}</UserProfileLink>
+                    <UserProfileLink userId={member.isDeleted ? null : member.userId}>{fullName}</UserProfileLink>
                   </h2>
                   {member.isOwner ? (
                     <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-scale-1 font-semibold text-[var(--text-secondary)]">
@@ -645,7 +645,7 @@ export function AteneoGroupMembersPanel({ groupId }: AteneoGroupMembersPanelProp
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-scale-3 font-semibold text-[var(--heading-primary)]">
-                      <UserProfileLink userId={expulsion.userId}>{expelledName}</UserProfileLink>
+                      <UserProfileLink userId={expulsion.isDeleted ? null : expulsion.userId}>{expelledName}</UserProfileLink>
                     </p>
                     <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
                       {t("membersPanel.moderation.kickedBy", { name: kickedByName, date: formatDate(expulsion.kickedAt) })}

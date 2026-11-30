@@ -13,6 +13,8 @@ export type FeedAuthor = {
 	profileImageUrl?: string | null;
 	currentJobTitle: string | null;
 	currentCompany: string | null;
+	// Deleted account (shown as "Usuario eliminado"): render the name without a profile link. Optional while older backends are deployed.
+	isDeleted?: boolean;
 };
 
 export type FeedAttachment = {
