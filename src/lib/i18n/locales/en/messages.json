@@ -39,7 +39,8 @@
   },
   "blocked": {
     "blockedByOther": "You were blocked by this user",
-    "blockedByYou": "You blocked this user"
+    "blockedByYou": "You blocked this user",
+    "accountDeleted": "This account was deleted"
   },
   "composer": {
     "newConversation": "New conversation",

@@ -485,6 +485,7 @@ function ConfigurationSectionRows({
     const clickHandlersByRowKey: Record<string, (() => void) | undefined> = {
       blocked: onOpenBlockedUsers,
       "change-password": onOpenChangePassword,
+      delete: () => onOpenPath("/account/configuration/delete-account"),
       contact: onOpenContact,
       terms: () => onOpenPath(LEGAL_PAGE_PATHS.terms),
       "privacy-policy": () => onOpenPath(LEGAL_PAGE_PATHS.privacy),

@@ -27,5 +27,42 @@
   "aria": {
     "toggleDarkMode": "Toggle dark mode",
     "appLanguage": "App language"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "eyebrow": "Account actions",
+    "panelTitle": "Before you go, read this.",
+    "intro": "Deleting your account is immediate and cannot be undone.",
+    "loseTitle": "What is deleted",
+    "lose": [
+      "Your profile: name, photo, experience, education and ventures.",
+      "Your connections, blocks, notifications and badges.",
+      "Your beta access: if you come back, you will have to request it again."
+    ],
+    "keepTitle": "What stays",
+    "keep": [
+      "What you posted (posts, topics, comments and messages) stays visible as \"Deleted user\", without your name or photo.",
+      "Ateneo groups you created pass to another admin or to the oldest member."
+    ],
+    "contentHint": "If you want to delete something you posted, do it before deleting your account.",
+    "passwordLabel": "Current password",
+    "confirmLabel": "Type {{word}} to confirm",
+    "submit": "Delete my account",
+    "submitting": "Deleting...",
+    "cancel": "Cancel",
+    "errors": {
+      "passwordRequired": "Enter your current password.",
+      "passwordInvalid": "The password is not correct.",
+      "confirmMismatch": "Type {{word}} in capital letters to confirm.",
+      "adminBlocked": "Admin accounts cannot be deleted here. Write to contact@sophium.social.",
+      "generic": "We could not delete your account. Please try again in a few minutes."
+    }
+  },
+  "accountDeleted": {
+    "eyebrow": "Account deleted",
+    "title": "Your account was deleted",
+    "description": "We deleted your personal data and your profile. We sent you a confirmation email.",
+    "comeBack": "If you ever want to come back, you can register again with the same email.",
+    "goHome": "Go to the home page"
   }
 }

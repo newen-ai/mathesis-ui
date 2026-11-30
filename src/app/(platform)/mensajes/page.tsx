@@ -160,7 +160,8 @@ function deriveThreadPresentation(
     displayName: otherMember ? formatFullName(otherMember.user, t) : t("fallbacks.directChat"),
     roleLine: otherMember ? formatRoleLine(otherMember.user, t) : t("fallbacks.contact"),
     profileImageUrl: otherMember?.user.profileImageUrl ?? null,
-    otherUserId: otherMember?.user.userId ?? null,
+    // A deleted account ("Usuario eliminado") has no profile to link to.
+    otherUserId: otherMember && !otherMember.user.isDeleted ? otherMember.user.userId : null,
   };
 }
 
@@ -349,6 +350,11 @@ export default function MensajesPage() {
       return null;
     }
 
+    // The other account was deleted: the history stays, but it cannot receive messages.
+    if (selectedThread.detail.members.some((member) => member.user.userId !== currentUserId && member.user.isDeleted)) {
+      return t("blocked.accountDeleted");
+    }
+
     if (selectedThread.detail.isBlockedByOtherUser) {
       return t("blocked.blockedByOther");
     }
@@ -358,7 +364,7 @@ export default function MensajesPage() {
     }
 
     return null;
-  }, [selectedThread, t]);
+  }, [currentUserId, selectedThread, t]);
 
   const isSelectedThreadComposerBlocked = !isComposerOpen && Boolean(selectedThreadBlockedReason);
 
@@ -1440,7 +1446,8 @@ export default function MensajesPage() {
                       const showSenderName = selectedThread.detail.type === "GROUP";
                       const senderName = isMine
                         ? t("fallbacks.you")
-                        : (selectedThreadMemberNamesByUserId.get(message.senderUserId) ?? t("fallbacks.user"));
+                        : (selectedThreadMemberNamesByUserId.get(message.senderUserId) ??
+                          (message.sender ? formatFullName(message.sender, t) : t("fallbacks.user")));
                       const messageTime = new Intl.DateTimeFormat(resolveDateLocale(i18n.language), {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -1466,7 +1473,7 @@ export default function MensajesPage() {
                                   isMine ? "text-white/85" : "text-[var(--text-secondary)]"
                                 }`}
                               >
-                                <UserProfileLink userId={isMine ? null : message.senderUserId}>{senderName}</UserProfileLink>
+                                <UserProfileLink userId={isMine || message.sender?.isDeleted ? null : message.senderUserId}>{senderName}</UserProfileLink>
                               </p>
                             ) : null}
                             <p>{message.isDeleted ? t("conversations.deletedMessage") : message.content}</p>
@@ -1741,7 +1748,7 @@ export default function MensajesPage() {
                       />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                          <UserProfileLink userId={member.user.userId === currentUserId ? null : member.user.userId}>
+                          <UserProfileLink userId={member.user.userId === currentUserId || member.user.isDeleted ? null : member.user.userId}>
                             {memberName}
                           </UserProfileLink>
                         </p>
