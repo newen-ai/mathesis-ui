@@ -67,6 +67,8 @@ export function PasswordInput({
       />
       <button
         type="button"
+        // Out of the Tab order so Tab goes from one field to the next; still usable by mouse or touch.
+        tabIndex={-1}
         onClick={() => setIsVisible((current) => !current)}
         aria-label={isVisible ? (resolvedAriaLabels.hide ?? "Ocultar contraseña") : (resolvedAriaLabels.show ?? "Mostrar contraseña")}
         className={resolvedToggleClassName}

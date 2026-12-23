@@ -2,10 +2,13 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { BRAND_LOGO_SRC } from "@/lib/assets";
 import { changePassword } from "@/lib/api/auth";
 import { PasswordInput } from "@/components/ui/PasswordInput";
-import { evaluatePasswordStrength } from "@/lib/utils/password";
+import { getChangePasswordError } from "@/lib/i18n/password-errors";
+import { evaluatePasswordStrength, isConfirmPasswordMismatch } from "@/lib/utils/password";
 import { TopBar } from "../../../_components/TopBar";
 import { navItems } from "../../../_lib/constants";
 
@@ -17,6 +20,7 @@ type ValidationErrors = {
 
 export default function ChangePasswordPage() {
   const router = useRouter();
+  const { t } = useTranslation("auth");
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -49,7 +53,7 @@ export default function ChangePasswordPage() {
     const nextErrors: ValidationErrors = {};
 
     if (!currentPassword.trim()) {
-      nextErrors.currentPassword = "Ingresá tu contraseña actual.";
+      nextErrors.currentPassword = t("changePassword.errors.currentPasswordRequired");
     }
 
     if (!strength.meetsPolicy) {
@@ -58,7 +62,7 @@ export default function ChangePasswordPage() {
     }
 
     if (!confirmPassword || confirmPassword !== newPassword) {
-      nextErrors.confirmPassword = "Las contraseñas no coinciden.";
+      nextErrors.confirmPassword = t("changePassword.errors.passwordMismatch");
     }
 
     setErrors(nextErrors);
@@ -79,11 +83,19 @@ export default function ChangePasswordPage() {
       return;
     }
 
-    setErrors({
-      currentPassword: response.message?.toLowerCase().includes("current") ? response.message : undefined,
-      newPassword: response.message?.toLowerCase().includes("password") && !response.message?.toLowerCase().includes("current") ? response.message : undefined,
-      confirmPassword: undefined
-    });
+    const error = getChangePasswordError(response.details, newPassword);
+    if (error.field === "form") {
+      setErrors({});
+      toast.error(error.message, { duration: 6000 });
+      return;
+    }
+    setErrors({ [error.field]: error.message });
+  };
+
+  const onConfirmPasswordBlur = () => {
+    if (isConfirmPasswordMismatch(newPassword, confirmPassword)) {
+      setErrors((current) => ({ ...current, confirmPassword: t("changePassword.errors.passwordMismatch") }));
+    }
   };
 
   const inputClass =
@@ -156,7 +168,11 @@ export default function ChangePasswordPage() {
             autoComplete="new-password"
             placeholder="••••••••"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              setErrors((current) => ({ ...current, confirmPassword: undefined }));
+            }}
+            onBlur={onConfirmPasswordBlur}
             aria-invalid={Boolean(errors.confirmPassword)}
             className={inputClass}
           />
