@@ -189,6 +189,9 @@ function createSettingsCategories(t: (key: string, defaultValue: string) => stri
   ];
 }
 
+// Fixed-width box so every row's label starts in the same column.
+const ROW_ICON_BOX_CLASS = "flex h-5 w-5 shrink-0 items-center justify-center";
+
 function SettingsIcon({
   name,
   className = "h-5 w-5",
@@ -270,32 +273,20 @@ function SettingsIcon({
 
   if (name === "deactivate") {
     return (
-      <span className={`${className} inline-flex items-center justify-center gap-1`} aria-hidden="true">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <path d="m6 6 12 12M18 6 6 18" />
-        </svg>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M12 4.5 20 18.5H4L12 4.5Z" />
-          <path d="M12 9v4.2M12 16.1h.01" />
-        </svg>
-      </span>
+      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
     );
   }
 
   if (name === "delete") {
     return (
-      <span className={`${className} inline-flex items-center justify-center gap-1`} aria-hidden="true">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M5 7.5h14" />
-          <path d="M8 7.5V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1.5" />
-          <path d="m7.2 7.5.8 10.7a1 1 0 0 0 1 .8H15a1 1 0 0 0 1-.8l.8-10.7" />
-          <path d="M10 11v5M14 11v5" />
-        </svg>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M12 4.5 20 18.5H4L12 4.5Z" />
-          <path d="M12 9v4.2M12 16.1h.01" />
-        </svg>
-      </span>
+      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M5 7.5h14" />
+        <path d="M8 7.5V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1.5" />
+        <path d="m7.2 7.5.8 10.7a1 1 0 0 0 1 .8H15a1 1 0 0 0 1-.8l.8-10.7" />
+        <path d="M10 11v5M14 11v5" />
+      </svg>
     );
   }
 
@@ -469,7 +460,7 @@ function ConfigurationSectionRows({
         <div key={row.key} className={rowBorderClass}>
           <SettingsRowButton interactive onClick={onLogout}>
             <div className="flex items-center gap-4">
-              <span className="text-[var(--text-primary)]">
+              <span className={`${ROW_ICON_BOX_CLASS} text-[var(--text-primary)]`}>
                 <SettingsIcon name={row.icon} />
               </span>
               <div className="text-[1.02rem] font-semibold leading-tight text-[var(--text-primary)] md:text-[1rem]">
@@ -501,8 +492,8 @@ function ConfigurationSectionRows({
           onClick={onClick}
         >
           <div className="flex items-center gap-4">
-            <span className={danger ? "text-[var(--danger-500)]" : "text-[var(--text-primary)]"}>
-              <SettingsIcon name={row.icon} className="h-5 w-auto" />
+            <span className={`${ROW_ICON_BOX_CLASS} ${danger ? "text-[var(--danger-500)]" : "text-[var(--text-primary)]"}`}>
+              <SettingsIcon name={row.icon} />
             </span>
             <div className="flex items-center gap-3">
               <div className={`text-[1.02rem] font-semibold leading-tight md:text-[1rem] ${danger ? "text-[var(--danger-500)]" : "text-[var(--text-primary)]"}`}>
