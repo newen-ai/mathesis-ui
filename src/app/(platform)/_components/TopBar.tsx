@@ -13,7 +13,6 @@ import {
 } from "@/lib/api/admin";
 import { getSessionAccessDecision, logout, type SessionRole } from "@/lib/api/auth";
 import { BrandLockup } from "@/components/ui/BrandLockup";
-import { listMyChats } from "@/lib/api/chat";
 import {
   listNotifications,
   onNotificationsUnreadCountUpdated,
@@ -39,13 +38,14 @@ import {
   desktopBaseTopbarItems,
   desktopCompaniesAdminTopbarItem,
   desktopDropdownTopbarItems,
-  formatBadgeCount,
   resolveMembershipCtaMode,
   type DesktopDropdownKey,
   type MembershipCtaMode,
   type MobileAccordionKey,
 } from "./topbar.shared";
 import { isTopbarItemActive } from "../_lib/topbar-active";
+import { useUnreadMessagesCount } from "../_lib/hooks/useUnreadMessagesCount";
+import { ICON_CORNER_BADGE_CLASS, UnreadBadge } from "./UnreadBadge";
 
 type TopBarProps = {
   navItems: NavItem[];
@@ -81,7 +81,7 @@ export function TopBar({ navItems }: TopBarProps) {
   const [membershipCtaMode, setMembershipCtaMode] =
     useState<MembershipCtaMode>("loading");
   const [isMembershipActionPending, setIsMembershipActionPending] = useState(false);
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  const unreadMessagesCount = useUnreadMessagesCount();
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
   const [ateneoAdminGroups, setAteneoAdminGroups] = useState<AteneoGroup[]>([]);
   const [ateneoMineGroups, setAteneoMineGroups] = useState<AteneoGroup[]>([]);
@@ -279,21 +279,11 @@ export function TopBar({ navItems }: TopBarProps) {
     let isMounted = true;
 
     const loadTopbarCounters = async () => {
-      const [chatsResult, notificationsResult] = await Promise.allSettled([
-        listMyChats(30),
-        listNotifications(50),
-      ]);
+      // Unread messages come from useUnreadMessagesCount, shared with the mobile footer.
+      const [notificationsResult] = await Promise.allSettled([listNotifications(50)]);
 
       if (!isMounted) {
         return;
-      }
-
-      if (chatsResult.status === "fulfilled") {
-        const totalUnread = chatsResult.value.data.chats.reduce(
-          (sum, chat) => sum + chat.unreadMessagesCount,
-          0
-        );
-        setUnreadMessagesCount(totalUnread);
       }
 
       if (notificationsResult.status === "fulfilled") {
@@ -641,12 +631,10 @@ export function TopBar({ navItems }: TopBarProps) {
             className="relative flex h-10 w-10 items-center justify-center text-[var(--brand-500)]"
             aria-label={t("topbar:mobile.goToNotifications", { defaultValue: "Ir a notificaciones" })}
           >
-            <TopBarNavIcon icon="bell" className="h-6 w-6" />
-            {unreadNotificationsCount > 0 ? (
-              <span className="absolute -right-1 -top-0.5 min-w-[1.1rem] rounded-full bg-[var(--danger-500)] px-1.5 py-[0.12rem] text-center text-[0.62rem] font-bold leading-none text-white">
-                {formatBadgeCount(unreadNotificationsCount)}
-              </span>
-            ) : null}
+            <span className="relative inline-flex">
+              <TopBarNavIcon icon="bell" className="h-6 w-6" />
+              <UnreadBadge count={unreadNotificationsCount} className={ICON_CORNER_BADGE_CLASS} />
+            </span>
           </button>
           <button
             type="button"
