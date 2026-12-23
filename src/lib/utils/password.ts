@@ -54,3 +54,9 @@ export function getMissingPasswordRequirements(password: string): PasswordRequir
   ];
   return checks.filter(([, met]) => !met).map(([requirement]) => requirement);
 }
+
+// Mismatch shown when leaving the "repeat password" field: only once both fields have text, so an
+// empty confirmation is left for the submit validation.
+export function isConfirmPasswordMismatch(password: string, confirmation: string): boolean {
+  return password.length > 0 && confirmation.length > 0 && password !== confirmation;
+}

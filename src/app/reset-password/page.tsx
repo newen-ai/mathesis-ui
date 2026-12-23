@@ -10,7 +10,7 @@ import { resetPassword } from "@/lib/api/auth";
 import { getInvalidFields } from "@/lib/api/validation-errors";
 import { getRateLimitMessage } from "@/lib/i18n/auth-errors";
 import { getPasswordPolicyMessage } from "@/lib/i18n/password-errors";
-import { evaluatePasswordStrength } from "@/lib/utils/password";
+import { evaluatePasswordStrength, isConfirmPasswordMismatch } from "@/lib/utils/password";
 import { toast } from "sonner";
 
 type ValidationErrors = {
@@ -275,7 +275,15 @@ function ResetPasswordContent() {
                     autoComplete="new-password"
                     placeholder={t("resetPassword.newPasswordPlaceholder")}
                     value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value);
+                      setErrors((current) => ({ ...current, confirmPassword: undefined }));
+                    }}
+                    onBlur={() => {
+                      if (isConfirmPasswordMismatch(password, confirmPassword)) {
+                        setErrors((current) => ({ ...current, confirmPassword: t("resetPassword.passwordMismatch") }));
+                      }
+                    }}
                     aria-invalid={Boolean(errors.confirmPassword)}
                     aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined}
                     className="rounded-2xl border-[1.5px] px-5 py-3 text-base outline-none transition lg:rounded-lg lg:px-3.5 lg:py-2.5 lg:text-sm"

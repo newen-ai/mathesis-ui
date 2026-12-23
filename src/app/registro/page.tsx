@@ -14,6 +14,7 @@ import { useRedirectIfAuthenticated } from "@/lib/auth/useRedirectIfAuthenticate
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { BrandCornerLogo } from "@/components/ui/BrandCornerLogo";
 import { normalizeEmailInput } from "@/lib/utils/email";
+import { isConfirmPasswordMismatch } from "@/lib/utils/password";
 import { HOME_PATH } from "@/lib/routes";
 import { toast } from "sonner";
 
@@ -525,7 +526,15 @@ export default function RegistroPage() {
                       autoComplete="new-password"
                       placeholder={t("register.passwordPlaceholder")}
                       value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      onChange={(event) => {
+                        setConfirmPassword(event.target.value);
+                        setErrors((current) => ({ ...current, confirmPassword: undefined }));
+                      }}
+                      onBlur={() => {
+                        if (isConfirmPasswordMismatch(password, confirmPassword)) {
+                          setErrors((current) => ({ ...current, confirmPassword: t("register.errors.passwordMismatch") }));
+                        }
+                      }}
                       aria-invalid={Boolean(errors.confirmPassword)}
                       className="w-full rounded-lg border-[1.5px] border-[#E8E5E0] bg-white px-3.5 py-2 text-sm text-[#1A1A1A] outline-none transition focus:border-[#C9A84C]"
                     />

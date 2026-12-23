@@ -313,6 +313,9 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - On submit, validate on the client with the same rules as the backend schema (keep limits in a `_lib/*-validation.ts` module that cites the backend schema), then show the message under each invalid field (`aria-invalid`, `role="alert"`) and focus the first one. Do not also toast field errors; toasts are only for errors that do not belong to a specific input (network, permissions, attachments, unknown). Clear a field's error when the user edits it.
 - Backend 400 responses carry the validation issues in `details` (all environments). Map them to the same field errors; fall back to the generic error translation otherwise.
 - Reference implementation: `AteneoNewTopicForm` + `ateneo/_lib/new-topic-validation.ts`.
+- Exception, password confirmation (2026-12-23): when the user leaves the "repeat password" field (blur) and both password fields have text but differ, show the mismatch under that field right away (`isConfirmPasswordMismatch` in `src/lib/utils/password.ts`). Submit still validates everything; the error clears when the field is edited. Applies to register, reset password and change password.
+- Backend auth errors are mapped by `details.code` through `src/lib/i18n/*` (for example `INVALID_CURRENT_PASSWORD` → `auth:changePassword.errors.invalidCurrentPassword`); never decide by, or show, the raw backend `message`.
+- `PasswordInput`'s show/hide toggle has `tabIndex={-1}`: Tab goes from one field to the next; the toggle stays available by mouse or touch.
 
 ## Attachments: PDFs (2026-11-16)
 - Render PDFs with `src/components/ui/PdfAttachmentCard.tsx` everywhere (form, topic detail, cards). Do not use emoji icons for files.
