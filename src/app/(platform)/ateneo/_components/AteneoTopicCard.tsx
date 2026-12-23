@@ -210,16 +210,18 @@ export function AteneoTopicCard({ topic, topicHref, variant, showRecommendedBadg
         className="cursor-pointer rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 transition hover:border-[var(--brand-700)] hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-500)] focus-visible:ring-offset-2"
         aria-label={`Ver tema ${topic.title}`}
       >
-        <div className="flex items-start gap-3">
+        {/* Mobile: avatar shares the header row and the body spans the full card width.
+            sm+: avatar spans both rows, keeping the classic avatar | content columns. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3">
           <UserAvatar
             imageUrl={topic.authorImageUrl}
             initials={topic.authorInitial}
             label={`Foto de perfil de ${topic.authorName}`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy-900)]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy-900)] sm:row-span-2"
             initialsClassName="text-sm font-semibold text-[var(--surface)]"
           />
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 self-center sm:self-start">
           {variant === "feed" ? (
             <div className={metaClassName}>
               <span>
@@ -251,7 +253,9 @@ export function AteneoTopicCard({ topic, topicHref, variant, showRecommendedBadg
               <span className="mx-1">·</span> <AteneoRelativeTime value={topic.createdAt} fallback={topic.timeLabel} />
             </p>
           )}
+        </div>
 
+        <div className="col-span-2 mt-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:mt-0">
           <h3 className={titleClassName}>
             <Link href={topicHref} className="hover:underline">
               {topic.title}

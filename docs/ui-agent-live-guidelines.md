@@ -346,3 +346,6 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 
 ## Current Active UI Directions (2026-11-27 Beta Sign-up Screen)
 - `/whitelist-access` matches `whitelist/Sophium_Beta_Mail_confirmado_escritorio_v1_20261126.png`: navy page (`--navy-900`), centered gold symbol + "Sophium" in Georgia, cream card (`--surface-2`, ~45rem wide, 1.25rem radius), green eyebrow with dot (`--success-500`), Georgia regular heading, full-width navy button with gold text (`--brand-300`) for the Google Form, gold-bordered "Importante" box (`--brand-50` / `--brand-500`), numbered steps in navy circles with gold numbers, divider + contact email + underlined `Cerrar sesión`.
+
+## Current Active UI Directions (2026-12-23 Ateneo Topic Cards on Mobile)
+- `AteneoTopicCard` (feed, group topic list, suggested-group topics): below `sm`, the avatar sits in a header row with group, author and time, and title, text, link previews, media and actions span the full card width (no empty column under the avatar). From `sm` up, keep the avatar | content columns.
