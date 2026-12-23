@@ -42,7 +42,7 @@ export function ProfileYearMonthRangeFields({
           <select
             value={startMonth}
             onChange={(event) => onStartMonthChange(event.target.value)}
-            className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+            className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-primary)]"
           >
             <option value="">{t("common.month")}</option>
             {monthOptions.map((month) => (
@@ -59,7 +59,7 @@ export function ProfileYearMonthRangeFields({
           <select
             value={startYear}
             onChange={(event) => onStartYearChange(event.target.value)}
-            className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+            className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-primary)]"
           >
             <option value="">{t("common.year")}</option>
             {yearOptions.map((year) => (
@@ -78,7 +78,7 @@ export function ProfileYearMonthRangeFields({
             <select
               value={endMonth}
               onChange={(event) => onEndMonthChange(event.target.value)}
-              className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-primary)]"
             >
               <option value="">{t("common.month")}</option>
               {monthOptions.map((month) => (
@@ -95,7 +95,7 @@ export function ProfileYearMonthRangeFields({
             <select
               value={endYear}
               onChange={(event) => onEndYearChange(event.target.value)}
-              className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-primary)]"
             >
               <option value="">{t("common.year")}</option>
               {yearOptions.map((year) => (
@@ -108,7 +108,7 @@ export function ProfileYearMonthRangeFields({
         </label>
       ) : null}
 
-      <label className="sm:col-span-2 inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)]">
+      <label className="sm:col-span-2 inline-flex items-center gap-2 text-scale-2 font-medium text-[var(--text-secondary)]">
         <input
           type="checkbox"
           checked={currentChecked}

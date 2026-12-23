@@ -340,7 +340,7 @@ export function EducationCard({
                 type="button"
                 onClick={onBackToList}
                 disabled={isSaving}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[1.4rem] leading-none text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:opacity-60"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-scale-4 leading-none text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:opacity-60"
                 aria-label={t("common.back")}
               >
                 ‹
@@ -434,7 +434,7 @@ export function EducationCard({
                 type="button"
                 onClick={onStartAdding}
                 disabled={isSaving}
-                className="inline-flex items-center rounded-xl border border-[var(--brand-500)] bg-[var(--brand-50)] px-4 py-2 text-sm font-semibold text-[var(--brand-700)] transition hover:bg-[var(--brand-100)] disabled:opacity-60"
+                className="inline-flex items-center rounded-xl border border-[var(--brand-500)] bg-[var(--brand-50)] px-4 py-2 text-scale-2 font-semibold text-[var(--brand-700)] transition hover:bg-[var(--brand-100)] disabled:opacity-60"
               >
                 {t("education.add")}
               </button>
@@ -458,7 +458,7 @@ export function EducationCard({
                           type="button"
                           onClick={() => onEditEducation(item)}
                           disabled={isSaving}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[1rem] leading-none text-[var(--text-soft)] transition hover:bg-[var(--surface-2)] hover:text-[var(--navy-900)] disabled:opacity-60"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-scale-3 leading-none text-[var(--text-soft)] transition hover:bg-[var(--surface-2)] hover:text-[var(--navy-900)] disabled:opacity-60"
                           aria-label={t("education.aria.edit")}
                         >
                           ✎
@@ -467,7 +467,7 @@ export function EducationCard({
                           type="button"
                           onClick={() => onDeleteEducation(item.id)}
                           disabled={isSaving}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[1rem] leading-none text-[var(--danger-500)] transition hover:bg-[var(--surface-2)] disabled:opacity-60"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-scale-3 leading-none text-[var(--danger-500)] transition hover:bg-[var(--surface-2)] disabled:opacity-60"
                           aria-label={t("education.aria.delete")}
                         >
                           🗑

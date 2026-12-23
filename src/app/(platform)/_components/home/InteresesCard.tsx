@@ -296,7 +296,7 @@ export function InteresesCard({
             {visibleInterests.map((interest) => (
               <span
                 key={interest}
-                className="inline-flex max-w-full items-center rounded-full border border-[var(--line-strong)] bg-[var(--brand-50)] px-3 py-[0.32rem] text-[0.64rem] font-semibold text-[var(--brand-700)] [overflow-wrap:anywhere]"
+                className="inline-flex max-w-full items-center rounded-full border border-[var(--line-strong)] bg-[var(--brand-50)] px-3 py-[0.32rem] text-scale-1 font-semibold text-[var(--brand-700)] [overflow-wrap:anywhere]"
               >
                 {interest}
               </span>
@@ -403,7 +403,7 @@ export function InteresesCard({
                     }
                   }}
                   placeholder={t("interests.inputPlaceholder")}
-                  className="w-full rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--brand-500)] focus:ring-2 focus:ring-[var(--brand-200)]"
+                  className="w-full rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-primary)] outline-none transition focus:border-[var(--brand-500)] focus:ring-2 focus:ring-[var(--brand-200)]"
                 />
 
                 {isSuggestionsOpen && suggestionOptions.length > 0 ? (
@@ -417,21 +417,21 @@ export function InteresesCard({
                           onSelectSuggestion(suggestion);
                         }}
                         onMouseEnter={() => setHighlightedSuggestionIndex(index)}
-                        className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm ${
+                        className={`flex w-full items-center justify-between px-3 py-2 text-left text-scale-2 ${
                           index === highlightedSuggestionIndex
                             ? "bg-[var(--surface-2)] text-[var(--text-primary)]"
                             : "bg-[var(--surface)] text-[var(--text-secondary)]"
                         }`}
                       >
                         <span>{suggestion}</span>
-                        <span className="text-xs text-[var(--text-soft)]">{t("interests.suggestionTag")}</span>
+                        <span className="text-scale-1 text-[var(--text-soft)]">{t("interests.suggestionTag")}</span>
                       </button>
                     ))}
                   </div>
                 ) : null}
 
                 {isSuggestionsOpen && draftNormalized.length >= 3 && isSuggestionsLoading ? (
-                  <div className="absolute z-20 mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg">
+                  <div className="absolute z-20 mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-secondary)] shadow-lg">
                     {t("interests.loadingSuggestions")}
                   </div>
                 ) : null}
@@ -440,7 +440,7 @@ export function InteresesCard({
                 draftNormalized.length >= 3 &&
                 suggestionOptions.length === 0 &&
                 !isSuggestionsLoading ? (
-                  <div className="absolute z-20 mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg">
+                  <div className="absolute z-20 mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-scale-2 text-[var(--text-secondary)] shadow-lg">
                     {t("interests.noSuggestions")}
                   </div>
                 ) : null}
@@ -449,16 +449,16 @@ export function InteresesCard({
               <button
                 type="button"
                 onClick={onAddInterest}
-                className="inline-flex items-center justify-center rounded-xl border border-[var(--brand-500)] bg-[var(--brand-50)] px-4 py-2 text-sm font-semibold text-[var(--brand-700)] transition hover:bg-[var(--brand-100)]"
+                className="inline-flex items-center justify-center rounded-xl border border-[var(--brand-500)] bg-[var(--brand-50)] px-4 py-2 text-scale-2 font-semibold text-[var(--brand-700)] transition hover:bg-[var(--brand-100)]"
               >
                   {t("interests.add")}
               </button>
             </div>
 
-            <p className="text-scale-1 text-[var(--text-soft)]">
+            <p className="text-scale-2 text-[var(--text-soft)]">
                 {t("interests.helpTypeToSuggest")}
             </p>
-            <p className="text-scale-1 text-[var(--text-soft)]">
+            <p className="text-scale-2 text-[var(--text-soft)]">
                 {t("interests.helpDragToReorder")}
             </p>
 
@@ -500,7 +500,7 @@ export function InteresesCard({
                     <button
                       type="button"
                       onClick={() => onRemoveInterest(interest)}
-                      className="text-[0.85rem] leading-none text-[var(--danger-500)] transition hover:opacity-85"
+                      className="text-scale-2 leading-none text-[var(--danger-500)] transition hover:opacity-85"
                       aria-label={t("interests.aria.removeInterest", { interest })}
                     >
                       ×

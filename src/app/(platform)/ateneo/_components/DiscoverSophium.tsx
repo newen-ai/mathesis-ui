@@ -11,7 +11,7 @@ export function DiscoverSophium() {
             <path d="M9 4h4a2 2 0 1 1 4 0h3v5a2 2 0 1 1 0 4v5h-5a2 2 0 1 1-4 0H6v-5a2 2 0 1 1 0-4V4h3a2 2 0 1 1 0 4" />
           </svg>
         </div>
-        <h3 className="mt-3 text-[1.45rem] font-semibold leading-tight text-[var(--heading-primary)]">Verbum · Desafío Diario</h3>
+        <h3 className="mt-3 text-scale-4 font-semibold leading-tight text-[var(--heading-primary)]">Verbum · Desafío Diario</h3>
         <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
           Una palabra nueva cada día, igual para toda la comunidad. Adiviná y sumá a tu racha.
         </p>
@@ -27,7 +27,7 @@ export function DiscoverSophium() {
             <path d="M14.5 20h5V11.5a1 1 0 0 0-1-1h-4" />
           </svg>
         </div>
-        <h3 className="mt-3 text-[1.45rem] font-semibold leading-tight text-[var(--heading-primary)]">Sophium Empresarios</h3>
+        <h3 className="mt-3 text-scale-4 font-semibold leading-tight text-[var(--heading-primary)]">Sophium Empresarios</h3>
         <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
           Directorio de empresas. Encontrá proveedores o sumá la tuya.
         </p>
