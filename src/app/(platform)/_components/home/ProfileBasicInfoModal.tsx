@@ -102,7 +102,7 @@ export function ProfileBasicInfoModal({
       }
     >
       <div>
-        <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
+        <div className="flex items-center justify-between text-scale-2 font-medium text-[var(--text-secondary)]">
           <span>{t("profileForm.completion")}</span>
           <span>{profileCompletion}%</span>
         </div>
@@ -141,7 +141,7 @@ export function ProfileBasicInfoModal({
             }}
           />
           {showBirthDateError && birthDateError ? (
-            <span className="text-xs font-semibold text-[var(--danger-500)]">
+            <span className="text-scale-2 font-semibold text-[var(--danger-500)]">
               {t(`profileForm.errors.birthDate.${birthDateError}`)}
             </span>
           ) : null}
@@ -160,7 +160,7 @@ export function ProfileBasicInfoModal({
             maxLength={HEADLINE_MAX_LENGTH}
             onChange={(event) => onFieldChange("puesto", event.target.value)}
           />
-          <span className="text-right text-xs text-[var(--text-soft)]">
+          <span className="text-right text-scale-1 text-[var(--text-soft)]">
             {draft.puesto.length}/{HEADLINE_MAX_LENGTH}
           </span>
         </label>

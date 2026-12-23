@@ -717,7 +717,7 @@ export function ProfileView() {
                 className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition hover:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed"
                 aria-label={t("profileView.aria.changeBannerImage")}
               >
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/35 px-4 py-2 text-sm font-semibold">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/35 px-4 py-2 text-scale-2 font-semibold">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-4 w-4"
@@ -813,7 +813,7 @@ export function ProfileView() {
                       onStartSectionEdit("basicInfo");
                     }}
                     disabled={isProfileLoading}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-[0.34rem] text-scale-1 font-semibold text-[var(--brand-700)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70 sm:gap-2 sm:px-4 sm:py-[0.38rem]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-[0.34rem] text-scale-2 font-semibold text-[var(--brand-700)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70 sm:gap-2 sm:px-4 sm:py-[0.38rem]"
                   >
                     <span aria-hidden="true">✎</span>
                     {t("profileView.actions.editProfile")}
@@ -828,7 +828,7 @@ export function ProfileView() {
                       router.push(`/perfil?userId=${encodeURIComponent(currentUserId)}`);
                     }}
                     disabled={!currentUserId}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-500)] px-3 py-[0.34rem] text-scale-1 font-semibold text-[var(--navy-900)] transition hover:bg-[var(--brand-300)] disabled:cursor-not-allowed disabled:opacity-70 sm:gap-2 sm:px-4 sm:py-[0.38rem]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-500)] px-3 py-[0.34rem] text-scale-2 font-semibold text-[var(--navy-900)] transition hover:bg-[var(--brand-300)] disabled:cursor-not-allowed disabled:opacity-70 sm:gap-2 sm:px-4 sm:py-[0.38rem]"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -847,7 +847,7 @@ export function ProfileView() {
                   </button>
                   <button
                     type="button"
-                    className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-[0.5rem] border border-[var(--line)] text-[1rem] text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] sm:h-[2.4rem] sm:w-[2.4rem] sm:rounded-[0.55rem] sm:text-[1.1rem]"
+                    className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-[0.5rem] border border-[var(--line)] text-scale-3 text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] sm:h-[2.4rem] sm:w-[2.4rem] sm:rounded-[0.55rem] sm:text-scale-4"
                     aria-label={t("profileView.aria.moreOptions")}
                   >
                     ···
@@ -857,7 +857,7 @@ export function ProfileView() {
                 <button
                   type="button"
                   onClick={() => router.push("/perfil")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-500)] px-3 py-[0.34rem] text-scale-1 font-semibold text-[var(--navy-900)] transition hover:bg-[var(--brand-300)] sm:gap-2 sm:px-4 sm:py-[0.38rem]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-500)] px-3 py-[0.34rem] text-scale-2 font-semibold text-[var(--navy-900)] transition hover:bg-[var(--brand-300)] sm:gap-2 sm:px-4 sm:py-[0.38rem]"
                 >
                   <span aria-hidden="true">✎</span>
                   {t("profileView.actions.backToEditMode")}
@@ -870,7 +870,7 @@ export function ProfileView() {
                     aria-label={t("profileView.aria.moreOptions")}
                     aria-haspopup="menu"
                     aria-expanded={isHeaderActionsOpen}
-                    className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-[0.5rem] border border-[var(--line)] text-[1rem] text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] sm:h-[2.4rem] sm:w-[2.4rem] sm:rounded-[0.55rem] sm:text-[1.1rem]"
+                    className="inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-[0.5rem] border border-[var(--line)] text-scale-3 text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] sm:h-[2.4rem] sm:w-[2.4rem] sm:rounded-[0.55rem] sm:text-scale-4"
                   >
                     ...
                   </button>
@@ -886,7 +886,7 @@ export function ProfileView() {
                           void onBlockProfileUser();
                         }}
                         disabled={isBlockingUser}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[0.96rem] font-semibold text-[var(--text-primary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-scale-2 font-semibold text-[var(--text-primary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         <span className="text-[var(--text-secondary)]" aria-hidden="true">
                           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9">
@@ -905,7 +905,7 @@ export function ProfileView() {
                             setReportTarget({ type: "PROFILE", id: activeProfileId });
                           }
                         }}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[0.96rem] font-semibold text-[var(--danger-500)] transition hover:bg-[var(--surface-2)]"
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-scale-2 font-semibold text-[var(--danger-500)] transition hover:bg-[var(--surface-2)]"
                       >
                         <span aria-hidden="true">
                           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9">
@@ -922,7 +922,7 @@ export function ProfileView() {
             </div>
 
             {headerImageError ? (
-              <p className="mt-2 max-w-xl rounded-lg border border-[var(--danger-line)] bg-[var(--danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--danger-500)]">
+              <p className="mt-2 max-w-xl rounded-lg border border-[var(--danger-line)] bg-[var(--danger-soft)] px-3 py-2 text-scale-2 font-semibold text-[var(--danger-500)]">
                 {headerImageError}
               </p>
             ) : null}
@@ -1000,7 +1000,7 @@ export function ProfileView() {
             <h3 className="font-display text-scale-4 font-semibold text-[var(--navy-900)]">
               {t("profileView.bannerEditor.title")}
             </h3>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
               {t("profileView.bannerEditor.description")}
             </p>
 
@@ -1058,7 +1058,7 @@ export function ProfileView() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)]">
+            <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-scale-2 font-medium text-[var(--text-secondary)]">
               {t("profileView.bannerEditor.tip")}
             </div>
 
@@ -1067,7 +1067,7 @@ export function ProfileView() {
                 type="button"
                 onClick={onConfirmBannerEditor}
                 disabled={isSavingProfile}
-                className="inline-flex items-center rounded-xl bg-[var(--brand-700)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-800)] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center rounded-xl bg-[var(--brand-700)] px-4 py-2 text-scale-2 font-semibold text-white transition hover:bg-[var(--brand-800)] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSavingProfile ? t("common.saving") : t("profileView.actions.saveBanner")}
               </button>
@@ -1075,7 +1075,7 @@ export function ProfileView() {
                 type="button"
                 onClick={() => setBannerEditor(null)}
                 disabled={isSavingProfile}
-                className="inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-scale-2 font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {t("common.cancel")}
               </button>
@@ -1090,7 +1090,7 @@ export function ProfileView() {
             <h3 className="font-display text-scale-4 font-semibold text-[var(--navy-900)]">
               {t("profileView.avatarEditor.title")}
             </h3>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
               {t("profileView.avatarEditor.description")}
             </p>
 
@@ -1144,7 +1144,7 @@ export function ProfileView() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)]">
+            <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-scale-2 font-medium text-[var(--text-secondary)]">
               {t("profileView.avatarEditor.tip")}
             </div>
 
@@ -1153,7 +1153,7 @@ export function ProfileView() {
                 type="button"
                 onClick={onConfirmAvatarEditor}
                 disabled={isSavingProfile}
-                className="inline-flex items-center rounded-xl bg-[var(--brand-700)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-800)] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center rounded-xl bg-[var(--brand-700)] px-4 py-2 text-scale-2 font-semibold text-white transition hover:bg-[var(--brand-800)] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSavingProfile ? t("common.saving") : t("profileView.actions.saveImage")}
               </button>
@@ -1161,7 +1161,7 @@ export function ProfileView() {
                 type="button"
                 onClick={() => setAvatarEditor(null)}
                 disabled={isSavingProfile}
-                className="inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-scale-2 font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {t("common.cancel")}
               </button>
