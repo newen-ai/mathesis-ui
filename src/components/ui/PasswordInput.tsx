@@ -1,6 +1,7 @@
 "use client";
 
 import { type InputHTMLAttributes, type ReactNode, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 type PasswordToggleLabels = {
   show?: string;
@@ -32,6 +33,7 @@ export function PasswordInput({
   renderToggleIcon,
   ...props
 }: PasswordInputProps) {
+  const { t } = useTranslation("ui");
   const [isVisible, setIsVisible] = useState(false);
 
   const resolvedLabels: PasswordToggleLabels = {
@@ -65,12 +67,13 @@ export function PasswordInput({
         type={isVisible ? "text" : "password"}
         className={buildPasswordInputClassName(className, togglePaddingClassName)}
       />
+      {/* Stays in the Tab order: keyboard and screen reader users need it too (WCAG 2.1.1). The label
+          changes with the state, so it does not also use aria-pressed (it would announce both). */}
       <button
         type="button"
-        // Out of the Tab order so Tab goes from one field to the next; still usable by mouse or touch.
-        tabIndex={-1}
         onClick={() => setIsVisible((current) => !current)}
-        aria-label={isVisible ? (resolvedAriaLabels.hide ?? "Ocultar contraseña") : (resolvedAriaLabels.show ?? "Mostrar contraseña")}
+        aria-label={isVisible ? (resolvedAriaLabels.hide ?? t("passwordInput.hide")) : (resolvedAriaLabels.show ?? t("passwordInput.show"))}
+        aria-controls={props.id}
         className={resolvedToggleClassName}
       >
         {usesTextToggle
