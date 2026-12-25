@@ -42,6 +42,29 @@ describe("ChangePasswordPage", () => {
     expect(mismatch()).toHaveLength(0);
   });
 
+  it("clears the mismatch when the new password is corrected to match the repeated one", () => {
+    render(<ChangePasswordPage />);
+    fill("Contraseña nueva", "Nueva123!");
+    fill("Repetir contraseña nueva", "Otra123!");
+    fireEvent.blur(field("Repetir contraseña nueva"));
+    expect(mismatch().length).toBeGreaterThan(0);
+
+    fill("Contraseña nueva", "Otra123");
+    expect(mismatch().length).toBeGreaterThan(0);
+    fill("Contraseña nueva", "Otra123!");
+    expect(mismatch()).toHaveLength(0);
+    fireEvent.blur(field("Contraseña nueva"));
+    expect(mismatch()).toHaveLength(0);
+  });
+
+  it("shows the mismatch when leaving the new password field with both filled", () => {
+    render(<ChangePasswordPage />);
+    fill("Repetir contraseña nueva", "Otra123!");
+    fill("Contraseña nueva", "Nueva123!");
+    fireEvent.blur(field("Contraseña nueva"));
+    expect(mismatch().length).toBeGreaterThan(0);
+  });
+
   it("does not flag an empty repeat field on blur", () => {
     render(<ChangePasswordPage />);
     fill("Contraseña nueva", "Nueva123!");
