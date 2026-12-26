@@ -284,7 +284,6 @@ export default function AdminPage() {
     <ModulePage
       title="Panel de administración"
       subtitle={`Acceso de administrador${role ? ` · ${role}` : ""}. Gestiona la whitelist y el equipo de Sophium Empresarios.`}
-      subtitleClassName="mt-1 text-sm text-[var(--text-primary)]"
     >
       <AppCard className="p-5">
         <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
