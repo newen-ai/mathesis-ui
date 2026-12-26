@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { toast } from "sonner";
+import { firstInvalidGroupField, mapBackendGroupIssues, validateGroup, type GroupErrors } from "../_lib/group-validation";
 import { ateneoBadgeOptions, ateneoIconOptions, ateneoLanguageOptions, ateneoPermissionOptions, type AteneoPermissionMode } from "../_lib/mock-data";
 
-type GroupFormValues = {
+export type GroupFormValues = {
   iconId: string;
   name: string;
   description: string;
@@ -19,16 +20,16 @@ type GroupFormValues = {
   commentsMode: AteneoPermissionMode;
 };
 
-type GroupFormErrors = {
-  name?: string;
-  description?: string;
-};
-
 type AteneoGroupFormProps = {
   title: string;
   submitLabel: string;
+  submittingLabel?: string;
+  /** Toast for failures that do not belong to a field (network, permissions, unknown). */
+  submitErrorMessage?: string;
   backHref: string;
   backLabel: string;
+  /** Rendered above the form inside the page shell (the create page shows the top bar here). */
+  topBar?: ReactNode;
   initialValues?: Partial<GroupFormValues>;
   onSubmit: (values: GroupFormValues) => Promise<void>;
 };
@@ -129,8 +130,35 @@ function iconPreview(iconId: string) {
   );
 }
 
-export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initialValues, onSubmit }: AteneoGroupFormProps) {
-  const [errors, setErrors] = useState<GroupFormErrors>({});
+function FieldFooter({ id, error, counter }: { id: string; error?: string; counter: string }) {
+  return (
+    <div className="mt-1 flex justify-between gap-3 text-scale-1 text-[var(--text-secondary)]">
+      {error ? (
+        <p id={id} role="alert" className="text-scale-2 font-semibold text-[var(--danger-500)]">
+          {error}
+        </p>
+      ) : (
+        <span />
+      )}
+      <span className="shrink-0">{counter}</span>
+    </div>
+  );
+}
+
+export function AteneoGroupForm({
+  title,
+  submitLabel,
+  submittingLabel = "Guardando...",
+  submitErrorMessage = "No pudimos guardar el grupo.",
+  backHref,
+  backLabel,
+  topBar,
+  initialValues,
+  onSubmit
+}: AteneoGroupFormProps) {
+  const [errors, setErrors] = useState<GroupErrors>({});
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const descriptionInputRef = useRef<HTMLTextAreaElement>(null);
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
   const [isBadgesPickerOpen, setIsBadgesPickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -169,12 +197,19 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
   const onFieldChange = <K extends keyof GroupFormValues>(field: K, value: GroupFormValues[K]) => {
     setForm((current) => ({ ...current, [field]: value }));
 
-    if (field === "name" && typeof value === "string" && value.trim().length > 0) {
-      setErrors((current) => ({ ...current, name: undefined }));
+    if (field === "name" || field === "description") {
+      setErrors((current) => ({ ...current, [field]: undefined }));
     }
+  };
 
-    if (field === "description" && typeof value === "string" && value.trim().length > 0) {
-      setErrors((current) => ({ ...current, description: undefined }));
+  // Field errors are shown only under their field (no toast) and focus moves to the first one.
+  const reportFieldErrors = (nextErrors: GroupErrors) => {
+    setErrors(nextErrors);
+    const firstField = firstInvalidGroupField(nextErrors);
+    if (firstField === "name") {
+      nameInputRef.current?.focus();
+    } else if (firstField === "description") {
+      descriptionInputRef.current?.focus();
     }
   };
 
@@ -191,26 +226,27 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
   const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const nextErrors: GroupFormErrors = {};
+    if (isSubmitting) return;
 
-    if (form.name.trim().length === 0) {
-      nextErrors.name = "El nombre del grupo es obligatorio.";
-    }
-
-    if (form.description.trim().length === 0) {
-      nextErrors.description = "La descripción es obligatoria.";
-    }
-
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
+    // First line of defence: same rules as the backend, reported without a round trip.
+    const clientErrors = validateGroup(form);
+    if (firstInvalidGroupField(clientErrors)) {
+      reportFieldErrors(clientErrors);
       return;
     }
 
+    setErrors({});
     setIsSubmitting(true);
     try {
       await onSubmit(form);
-    } catch {
-      toast.error("No pudimos guardar el grupo.");
+    } catch (error) {
+      // Second line of defence: the backend explains invalid fields in `details`.
+      const backendErrors = mapBackendGroupIssues((error as { details?: unknown } | null)?.details);
+      if (firstInvalidGroupField(backendErrors)) {
+        reportFieldErrors(backendErrors);
+      } else {
+        toast.error(submitErrorMessage);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -218,6 +254,7 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
 
   return (
     <div className="sophium-shell min-h-screen bg-[var(--background)]">
+      {topBar}
       <div className="mx-auto w-full max-w-[1450px] px-4 py-6 sm:px-6 lg:px-10">
         <form onSubmit={submitForm} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-6" noValidate>
           <div className="flex items-center gap-3">
@@ -287,9 +324,12 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
                 Nombre del grupo
               </label>
               <input
+                ref={nameInputRef}
                 id="group-name"
                 type="text"
                 value={form.name}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "group-name-error" : undefined}
                 onChange={(event) => onFieldChange("name", event.target.value.slice(0, NAME_LIMIT))}
                 placeholder="Ej: Ajedrez y Estrategia..."
                 className={`w-full rounded-xl border px-4 py-2.5 text-scale-3 text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-soft)] ${
@@ -298,10 +338,7 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
                     : "border-[var(--line)] bg-[var(--surface)] focus:border-[var(--brand-700)]"
                 }`}
               />
-              <div className="mt-1 flex justify-between text-scale-1 text-[var(--text-secondary)]">
-                <span>{errors.name ?? ""}</span>
-                <span>{form.name.length}/{NAME_LIMIT}</span>
-              </div>
+              <FieldFooter id="group-name-error" error={errors.name} counter={`${form.name.length}/${NAME_LIMIT}`} />
             </section>
 
             <section>
@@ -309,9 +346,12 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
                 Descripción
               </label>
               <textarea
+                ref={descriptionInputRef}
                 id="group-description"
                 rows={3}
                 value={form.description}
+                aria-invalid={Boolean(errors.description)}
+                aria-describedby={errors.description ? "group-description-error" : undefined}
                 onChange={(event) => onFieldChange("description", event.target.value.slice(0, DESCRIPTION_LIMIT))}
                 placeholder="De qué se trata este grupo..."
                 className={`w-full resize-y rounded-xl border px-4 py-2.5 text-scale-3 text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-soft)] ${
@@ -320,10 +360,11 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
                     : "border-[var(--line)] bg-[var(--surface)] focus:border-[var(--brand-700)]"
                 }`}
               />
-              <div className="mt-1 flex justify-between text-scale-1 text-[var(--text-secondary)]">
-                <span>{errors.description ?? ""}</span>
-                <span>{form.description.length}/{DESCRIPTION_LIMIT}</span>
-              </div>
+              <FieldFooter
+                id="group-description-error"
+                error={errors.description}
+                counter={`${form.description.length}/${DESCRIPTION_LIMIT}`}
+              />
             </section>
 
             <section>
@@ -508,7 +549,7 @@ export function AteneoGroupForm({ title, submitLabel, backHref, backLabel, initi
                 disabled={isSubmitting}
                 className="inline-flex items-center justify-center rounded-full bg-[var(--brand-500)] px-7 py-2.5 text-scale-3 font-semibold sophium-on-brand transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {isSubmitting ? "Guardando..." : submitLabel}
+                {isSubmitting ? submittingLabel : submitLabel}
               </button>
             </div>
           </div>
