@@ -8,7 +8,7 @@ import { BRAND_LOGO_SRC } from "@/lib/assets";
 import { changePassword } from "@/lib/api/auth";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { getChangePasswordError } from "@/lib/i18n/password-errors";
-import { evaluatePasswordStrength, isConfirmPasswordMismatch } from "@/lib/utils/password";
+import { evaluatePasswordStrength, isConfirmPasswordMismatch, passwordsMatch } from "@/lib/utils/password";
 import { TopBar } from "../../../_components/TopBar";
 import { navItems } from "../../../_lib/constants";
 
@@ -92,7 +92,8 @@ export default function ChangePasswordPage() {
     setErrors({ [error.field]: error.message });
   };
 
-  const onConfirmPasswordBlur = () => {
+  // Leaving either password field checks the pair; the mismatch always goes under "repeat".
+  const onPasswordPairBlur = () => {
     if (isConfirmPasswordMismatch(newPassword, confirmPassword)) {
       setErrors((current) => ({ ...current, confirmPassword: t("changePassword.errors.passwordMismatch") }));
     }
@@ -150,7 +151,13 @@ export default function ChangePasswordPage() {
             autoComplete="new-password"
             placeholder="••••••••"
             value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
+            onChange={(e) => {
+              setNewPassword(e.target.value);
+              if (passwordsMatch(e.target.value, confirmPassword)) {
+                setErrors((current) => ({ ...current, confirmPassword: undefined }));
+              }
+            }}
+            onBlur={onPasswordPairBlur}
             aria-invalid={Boolean(errors.newPassword)}
             className={inputClass}
           />
@@ -172,7 +179,7 @@ export default function ChangePasswordPage() {
               setConfirmPassword(e.target.value);
               setErrors((current) => ({ ...current, confirmPassword: undefined }));
             }}
-            onBlur={onConfirmPasswordBlur}
+            onBlur={onPasswordPairBlur}
             aria-invalid={Boolean(errors.confirmPassword)}
             className={inputClass}
           />

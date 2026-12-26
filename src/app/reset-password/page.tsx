@@ -10,7 +10,7 @@ import { resetPassword } from "@/lib/api/auth";
 import { getInvalidFields } from "@/lib/api/validation-errors";
 import { getRateLimitMessage } from "@/lib/i18n/auth-errors";
 import { getPasswordPolicyMessage } from "@/lib/i18n/password-errors";
-import { evaluatePasswordStrength, isConfirmPasswordMismatch } from "@/lib/utils/password";
+import { evaluatePasswordStrength, isConfirmPasswordMismatch, passwordsMatch } from "@/lib/utils/password";
 import { toast } from "sonner";
 
 type ValidationErrors = {
@@ -64,6 +64,13 @@ function ResetPasswordContent() {
       clearTimeout(redirectId);
     };
   }, [didSucceed, router]);
+
+  // Leaving either password field checks the pair; the mismatch always goes under "repeat".
+  const onPasswordPairBlur = () => {
+    if (isConfirmPasswordMismatch(password, confirmPassword)) {
+      setErrors((current) => ({ ...current, confirmPassword: t("resetPassword.passwordMismatch") }));
+    }
+  };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -225,7 +232,11 @@ function ResetPasswordContent() {
                       if (errors.password) {
                         setErrors((current) => ({ ...current, password: getPasswordPolicyMessage(value) ?? undefined }));
                       }
+                      if (passwordsMatch(value, confirmPassword)) {
+                        setErrors((current) => ({ ...current, confirmPassword: undefined }));
+                      }
                     }}
+                    onBlur={onPasswordPairBlur}
                     aria-invalid={Boolean(errors.password)}
                     aria-describedby={errors.password ? "password-error" : "password-help"}
                     className="rounded-2xl border-[1.5px] px-5 py-3 text-base outline-none transition lg:rounded-lg lg:px-3.5 lg:py-2.5 lg:text-sm"
@@ -279,11 +290,7 @@ function ResetPasswordContent() {
                       setConfirmPassword(event.target.value);
                       setErrors((current) => ({ ...current, confirmPassword: undefined }));
                     }}
-                    onBlur={() => {
-                      if (isConfirmPasswordMismatch(password, confirmPassword)) {
-                        setErrors((current) => ({ ...current, confirmPassword: t("resetPassword.passwordMismatch") }));
-                      }
-                    }}
+                    onBlur={onPasswordPairBlur}
                     aria-invalid={Boolean(errors.confirmPassword)}
                     aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined}
                     className="rounded-2xl border-[1.5px] px-5 py-3 text-base outline-none transition lg:rounded-lg lg:px-3.5 lg:py-2.5 lg:text-sm"

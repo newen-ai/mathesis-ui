@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import i18next from "@/lib/i18n";
 import { getInvalidFields } from "@/lib/api/validation-errors";
-import { getMissingPasswordRequirements, isConfirmPasswordMismatch } from "@/lib/utils/password";
+import { getMissingPasswordRequirements, isConfirmPasswordMismatch, passwordsMatch } from "@/lib/utils/password";
 import { getChangePasswordError, getPasswordPolicyMessage } from "./password-errors";
 
 describe("password policy errors", () => {
@@ -28,6 +28,14 @@ describe("isConfirmPasswordMismatch", () => {
     expect(isConfirmPasswordMismatch("Abcdefg1!", "Abcdefg1!")).toBe(false);
     expect(isConfirmPasswordMismatch("Abcdefg1!", "")).toBe(false);
     expect(isConfirmPasswordMismatch("", "Abcdefg1!")).toBe(false);
+  });
+});
+
+describe("passwordsMatch", () => {
+  it("is true only when the confirmation has text and equals the password", () => {
+    expect(passwordsMatch("Abcdefg1!", "Abcdefg1!")).toBe(true);
+    expect(passwordsMatch("Abcdefg1!", "Abcdefg2!")).toBe(false);
+    expect(passwordsMatch("", "")).toBe(false);
   });
 });
 
