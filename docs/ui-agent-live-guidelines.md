@@ -229,6 +229,11 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - In Ateneo topic overflow menus, `Denunciar publicación` must always use danger red styling for both icon and text.
 - Overflow menus should close when clicking outside the menu/trigger area.
 
+## Current Active UI Directions (2026-12-25 Module Page Header)
+- The module hero card (`ModulePage`: title + subtitle) uses only theme tokens: title `sophium-heading-primary`, subtitle `text-scale-2 text-[var(--text-secondary)]`. No fixed `slate-*` or `text-white` colors.
+- Pages must not override the subtitle color (the `subtitleClassName` prop was removed); every module shares the same header styling in light and dark.
+- On mobile the card is compact (`px-4 py-3`); from `sm` up it keeps `p-6`.
+
 ## Current Active UI Directions (2026-09-13 Mensajes Mobile Header Typography)
 - In `/mensajes` mobile conversation detail mode, reduce the fixed header text scale.
 - Conversation title should use a smaller heading size than current `text-2xl`.

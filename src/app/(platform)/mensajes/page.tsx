@@ -1137,7 +1137,6 @@ export default function MensajesPage() {
     <ModulePage
       title={t("page.title")}
       subtitle={t("page.subtitle")}
-      subtitleClassName="mt-1 text-sm text-white"
       hideHeader={isConversationDetailMode}
       lockDesktopScroll
     >

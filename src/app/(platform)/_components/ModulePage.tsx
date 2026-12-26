@@ -6,7 +6,6 @@ import { TopBar } from "./TopBar";
 type ModulePageProps = {
   title: string;
   subtitle: string;
-  subtitleClassName?: string;
   hideHeader?: boolean;
   lockDesktopScroll?: boolean;
   children: ReactNode;
@@ -15,7 +14,6 @@ type ModulePageProps = {
 export function ModulePage({
   title,
   subtitle,
-  subtitleClassName,
   hideHeader = false,
   lockDesktopScroll = false,
   children,
@@ -35,11 +33,9 @@ export function ModulePage({
       <TopBar navItems={navItems} />
       <main className={mainClassName}>
         {!hideHeader ? (
-          <AppCard className="p-5 sm:p-6">
-            <h1 className="font-display text-scale-5 font-semibold text-slate-900">
-              {title}
-            </h1>
-            <p className={subtitleClassName ?? "mt-1 text-sm text-slate-600"}>{subtitle}</p>
+          <AppCard className="px-4 py-3 sm:p-6">
+            <h1 className="sophium-heading-primary font-display text-scale-5 font-semibold">{title}</h1>
+            <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">{subtitle}</p>
           </AppCard>
         ) : null}
 
