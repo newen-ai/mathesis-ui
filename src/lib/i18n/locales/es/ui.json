@@ -26,5 +26,9 @@
     "notifications": "Notificaciones",
     "settings": "Configuración",
     "logout": "Cerrar sesión"
+  },
+  "passwordInput": {
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña"
   }
 }
