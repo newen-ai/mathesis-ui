@@ -13,6 +13,15 @@ type TopBarSearchProps = {
   onNavigate: () => void;
 };
 
+// On mobile the input is narrow (logo and menu buttons share the row), so the results panel spans the
+// screen width and stops above the bottom navbar (4.4rem + safe area), scrolling inside. The topbar
+// row is h-16 under the top safe area. The header's backdrop-blur makes it the containing block of
+// this fixed panel; it sits at the viewport's top-left, so the offsets still match the screen.
+const SEARCH_PANEL_MOBILE_CLASSES =
+  "fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top)+0.4rem)] max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-0.4rem-4.4rem-env(safe-area-inset-bottom)-0.5rem)]";
+const SEARCH_PANEL_DESKTOP_CLASSES =
+  "md:absolute md:inset-x-0 md:top-[calc(100%+0.4rem)] md:max-h-[min(70vh,32rem)]";
+
 // Profile search box of the topbar, with its results panel.
 export function TopBarSearch({ onNavigate }: TopBarSearchProps) {
   const { t } = useTranslation();
@@ -92,13 +101,16 @@ export function TopBarSearch({ onNavigate }: TopBarSearchProps) {
       </div>
 
       {showSearchPanel ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-40 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-lg">
+        <div
+          data-testid="topbar-search-results"
+          className={`${SEARCH_PANEL_MOBILE_CLASSES} ${SEARCH_PANEL_DESKTOP_CLASSES} z-40 overflow-y-auto overscroll-contain rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-lg`}
+        >
           {isSearching ? (
-            <p className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t("topbar:search.searching", { defaultValue: "Buscando..." })}</p>
+            <p className="px-3 py-2 text-scale-2 text-[var(--text-secondary)]">{t("topbar:search.searching", { defaultValue: "Buscando..." })}</p>
           ) : null}
 
           {!isSearching && searchMessage ? (
-            <p className="px-3 py-2 text-sm text-[var(--text-secondary)]">{searchMessage}</p>
+            <p className="px-3 py-2 text-scale-2 text-[var(--text-secondary)]">{searchMessage}</p>
           ) : null}
 
           {!isSearching && searchResults.length > 0
@@ -126,7 +138,7 @@ export function TopBarSearch({ onNavigate }: TopBarSearchProps) {
                     className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy-800)]"
                     initialsClassName="text-xs font-bold text-[var(--brand-300)]"
                   />
-                  <span className="min-w-0 truncate text-sm font-medium text-[var(--text-primary)]">
+                  <span className="line-clamp-2 min-w-0 break-words text-scale-3 font-medium text-[var(--text-primary)]">
                     {profile.firstName} {profile.lastName}
                   </span>
                 </button>

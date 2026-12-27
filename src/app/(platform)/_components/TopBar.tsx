@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/admin";
 import { getSessionAccessDecision, logout, type SessionRole } from "@/lib/api/auth";
 import { BrandLockup } from "@/components/ui/BrandLockup";
+import { BrandSymbol } from "@/components/ui/BrandSymbol";
 import { listMyChats } from "@/lib/api/chat";
 import {
   listNotifications,
@@ -487,7 +488,9 @@ export function TopBar({ navItems }: TopBarProps) {
       <header className="sophium-topbar fixed left-0 right-0 top-0 z-50 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] border-b border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md">
       <div className="flex h-16 w-full items-center gap-3 px-4 md:h-[5.5rem] md:px-6 lg:px-8">
         <Link href="/" className="sophium-nav-logo flex shrink-0 items-center gap-2 px-2 py-1">
-          <BrandLockup className="h-8 md:h-12 lg:h-14" />
+          {/* Mobile shows only the ∫ symbol so the search box gets the room; desktop keeps the lockup. */}
+          <BrandSymbol name="sophium" alt="Sophium" className="h-9 md:hidden" />
+          <BrandLockup className="hidden md:block md:h-12 lg:h-14" />
         </Link>
 
         <TopBarSearch
