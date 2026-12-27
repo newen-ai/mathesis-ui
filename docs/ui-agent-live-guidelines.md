@@ -294,7 +294,7 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - Replace visible `Nuevo mensaje` entry/heading copy with `Nueva conversación`.
 
 ## Current Active UI Directions (2026-09-12 Mensajes Detail Layout)
-- In `/mensajes` conversation-detail mode, hide the module hero/title block (`Mensajes` + subtitle) so chat content starts higher on screen.
+- In `/mensajes` conversation-detail mode, hide the module hero/title block (`Mensajes` + subtitle) **on mobile only** (< md) so chat content starts higher on screen. On desktop the list and the chat share the view, so the title stays visible when opening, switching or closing a conversation and when opening `Nueva conversación` (owner decision, 2026-12-19).
 - Keep the composer bar pinned at the bottom of the viewport area and, on mobile, offset it to remain visible above the fixed mobile navbar.
 - For app-like messaging behavior (WhatsApp/Telegram style), the composer must sit flush at the bottom of the chat area without extra artificial gap below it.
 - Prefer a fixed mobile composer bar positioned directly above the platform mobile navbar, with conversation area spacing so content is not covered.
