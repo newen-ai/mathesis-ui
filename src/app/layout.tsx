@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Inter } from "next/font/google";
@@ -30,6 +30,15 @@ export const metadata: Metadata = {
     shortcut: withBasePath("/brand/favicon.png"),
     apple: withBasePath("/brand/app-icon.png"),
   },
+};
+
+// `cover` lets the page draw under the system bars so `env(safe-area-inset-*)` reports real values. Without it the
+// insets are always 0 and, with Android's edge-to-edge Chrome, the page shows through the gesture bar under the
+// fixed bottom menu.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({

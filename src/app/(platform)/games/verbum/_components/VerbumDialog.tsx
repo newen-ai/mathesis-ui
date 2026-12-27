@@ -31,7 +31,7 @@ export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDia
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl sm:max-w-md sm:rounded-3xl sm:p-6"
+        className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--line)] bg-[var(--surface)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:max-w-md sm:rounded-3xl sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-3">

@@ -190,7 +190,7 @@ export function TopBarMobile({
       />
       <aside
         ref={mobileDrawerRef}
-        className="fixed right-0 top-0 z-[130] h-[100dvh] w-[70vw] overflow-y-auto border-l border-[var(--line)] bg-[var(--surface)] md:hidden"
+        className="fixed right-0 top-0 z-[130] h-[100dvh] w-[70vw] overflow-y-auto pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] border-l border-[var(--line)] bg-[var(--surface)] md:hidden"
       >
         <div className="border-b border-[var(--line)] bg-[var(--surface)] px-3 py-4">
           <div className="flex items-start justify-between gap-2">
