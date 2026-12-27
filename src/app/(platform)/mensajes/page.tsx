@@ -1137,7 +1137,9 @@ export default function MensajesPage() {
     <ModulePage
       title={t("page.title")}
       subtitle={t("page.subtitle")}
-      hideHeader={isConversationDetailMode}
+      // Only on mobile: there the chat takes the whole screen and needs the room. On desktop the list
+      // and the chat share the view, so hiding the title just made the layout jump.
+      hideHeader={isMobileViewport && isConversationDetailMode}
       lockDesktopScroll
     >
       <AppCard className="-mx-4 overflow-hidden rounded-none border-x-0 p-0 sm:-mx-6 md:mx-0 md:h-full md:min-h-0 md:rounded-2xl md:border-x">

@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatDetail, ChatSummary } from "@/lib/api/chat";
 
-vi.mock("../_components/ModulePage", () => ({ ModulePage: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
+vi.mock("../_components/ModulePage", () => ({
+  ModulePage: ({ title, hideHeader, children }: { title: string; hideHeader?: boolean; children: ReactNode }) => (
+    <div>
+      {hideHeader ? null : <h1>{title}</h1>}
+      {children}
+    </div>
+  )
+}));
 vi.mock("@/lib/api/profile", () => ({ getMyProfileIdentity: vi.fn(async () => "me"), searchProfiles: vi.fn() }));
 
 const LIST_DELAY_MS = 300;
@@ -75,16 +82,20 @@ class ResizeObserverStub {
   disconnect() {}
 }
 
-beforeEach(() => {
-  vi.stubGlobal("ResizeObserver", ResizeObserverStub);
+function stubViewport(isMobile: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: false,
+    matches: isMobile,
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
     addListener: () => {},
     removeListener: () => {}
   }));
+}
+
+beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", ResizeObserverStub);
+  stubViewport(false);
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.clearAllMocks();
   chatApi.listMyChats.mockImplementation(
@@ -116,6 +127,28 @@ describe("MensajesPage conversation switching", () => {
     expect(activeChatName()).toContain("Carla Test");
     // Selecting a chat must not re-run the page bootstrap (that loop caused the ping-pong).
     expect(chatApi.listMyChats).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MensajesPage title", () => {
+  async function openConversation() {
+    render(<MensajesPage />);
+    await advance(LIST_DELAY_MS + 50);
+    fireEvent.click((await screen.findAllByText("Bruno Test"))[0].closest("button")!);
+    await advance(100);
+  }
+
+  it("keeps the Mensajes title visible on desktop with a conversation open", async () => {
+    await openConversation();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Mensajes" })).toBeInTheDocument();
+  });
+
+  it("hides the Mensajes title on mobile with a conversation open", async () => {
+    stubViewport(true);
+    await openConversation();
+
+    expect(screen.queryByRole("heading", { level: 1, name: "Mensajes" })).not.toBeInTheDocument();
   });
 });
 
