@@ -236,6 +236,11 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - Pages must not override the subtitle color (the `subtitleClassName` prop was removed); every module shares the same header styling in light and dark.
 - On mobile the card is compact (`px-4 py-3`); from `sm` up it keeps `p-6`.
 
+## Current Active UI Directions (2026-12-27 Topbar Search on Mobile)
+- Below `md` the topbar logo is only the Sophium ∫ symbol (`BrandSymbol name="sophium"`, `h-9`); from `md` up it keeps the horizontal lockup. This leaves the search box room on phones.
+- The profile search lives in `TopBarSearch`. On mobile its results panel is `fixed`, spans the screen width (`inset-x-3`), starts under the topbar and is capped at `calc(100dvh - 4rem - top safe area - 0.4rem - 4.4rem - bottom safe area - 0.5rem)` with `overflow-y-auto`, so it scrolls above the bottom navbar. From `md` up it stays under the input with `max-h-[min(70vh,32rem)]`.
+- Result names use `text-scale-3` and `line-clamp-2` (never `truncate`): full names must be readable.
+
 ## Current Active UI Directions (2026-09-13 Mensajes Mobile Header Typography)
 - In `/mensajes` mobile conversation detail mode, reduce the fixed header text scale.
 - Conversation title should use a smaller heading size than current `text-2xl`.
