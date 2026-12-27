@@ -210,6 +210,8 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - The floating bug report button should be draggable, but only snap to the four allowed corners: top-left, top-right, bottom-left, and bottom-right.
 - When frontend code needs to translate backend or service error messages, do not hardcode ad-hoc message maps inside components; route them through `src/lib/i18n/*` helpers and locale JSON so future agents extend the same translation path.
 - Follow-up direction (2026-09-13): when `NEXT_PUBLIC_ENABLE_BUG_REPORTS=true`, show the bug report trigger across app screens; keep bottom-right as the default placement on all routes, and use top-right only on mobile `/mensajes`.
+- Follow-up direction (2026-12-27): on mobile `/ateneo/groups` (exact route, not a group page) the bug report button is pinned bottom-left and not draggable, because the bottom-right corner belongs to the floating `+` (create group). Add new per-route pins to `MOBILE_PINNED_CORNERS` in `src/lib/utils/bug-report.ts`, never by overlapping another floating action.
+- Floating action buttons on mobile sit fully above the navbar: `bottom: calc(4.4rem + env(safe-area-inset-bottom) + 1rem)`, size `h-14 w-14`, `z-[130]` (above the navbar `z-[120]`, below the bug report button `z-[140]`). A FAB must lead to a real destination; never ship a `Coming soon` placeholder when the target already exists.
 
 ## Current Active UI Directions (2026-09-05 Mobile Signed-In Footer)
 - Redesign and standardize the mobile footer for all signed-in routes under `(platform)` with one shared implementation.
