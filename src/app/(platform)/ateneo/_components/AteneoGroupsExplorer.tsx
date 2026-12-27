@@ -300,7 +300,7 @@ export function AteneoGroupsExplorer() {
         <button
           type="button"
           onClick={() => toast.info(t("explorer.comingSoon"))}
-          className="fixed bottom-24 right-5 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-500)] text-[2rem] sophium-on-brand shadow-[0_10px_28px_color-mix(in_srgb,var(--brand-500)_45%,transparent)] transition hover:brightness-95 sm:hidden"
+          className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-500)] text-[2rem] sophium-on-brand shadow-[0_10px_28px_color-mix(in_srgb,var(--brand-500)_45%,transparent)] transition hover:brightness-95 sm:hidden"
           aria-label={t("explorer.floatingCreateAria")}
         >
           +
