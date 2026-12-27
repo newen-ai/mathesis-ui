@@ -23,17 +23,15 @@ import {
   ProfileHttpError,
   type BadgeOutput,
   getMyProfile,
-  searchProfiles,
-  type SearchProfileOutput,
 } from "@/lib/api/profile";
 import { useUiTheme } from "@/lib/theme/useUiTheme";
-import { UserAvatar } from "@/components/ui/UserAvatar";
 import { getTwoInitials } from "@/lib/utils/name";
 import { formatBadgeSlug } from "@/lib/utils/badge";
 import { toast } from "sonner";
 import { TopBarDesktop } from "./TopBarDesktop";
 import { TopBarMobile } from "./TopBarMobile";
 import { TopBarNavIcon } from "./TopBarNavIcon";
+import { TopBarSearch } from "./TopBarSearch";
 import {
   desktopAdminTopbarItem,
   desktopBaseTopbarItems,
@@ -72,10 +70,6 @@ export function TopBar({ navItems }: TopBarProps) {
   const [userIdentityLine, setUserIdentityLine] = useState("");
   const [userBadges, setUserBadges] = useState<BadgeOutput[]>([]);
   const [isLoadingUserName, setIsLoadingUserName] = useState(true);
-  const [searchText, setSearchText] = useState("");
-  const [searchResults, setSearchResults] = useState<SearchProfileOutput[]>([]);
-  const [searchMessage, setSearchMessage] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
   const [sessionAccess, setSessionAccess] = useState<SessionAccess>({ role: null });
   const [hasCompaniesAdminAccess, setHasCompaniesAdminAccess] = useState(false);
   const [membershipCtaMode, setMembershipCtaMode] =
@@ -88,7 +82,6 @@ export function TopBar({ navItems }: TopBarProps) {
   const desktopNavRef = useRef<HTMLElement | null>(null);
   const mobileDrawerRef = useRef<HTMLElement | null>(null);
 
-  const normalizedSearchText = useMemo(() => searchText.trim(), [searchText]);
   const userInitials = useMemo(
     () => getTwoInitials({ fullName: userName, fallback: "M" }),
     [userName]
@@ -432,14 +425,6 @@ export function TopBar({ navItems }: TopBarProps) {
     };
   }, [reloadMembershipState]);
 
-  const onSearchTextChange = (value: string) => {
-    setSearchText(value);
-    if (value.trim()) return;
-    setSearchResults([]);
-    setSearchMessage("");
-    setIsSearching(false);
-  };
-
   const toggleMobilePanel = (panel: MobileAccordionKey) => {
     setMobileExpandedPanel((current) => (current === panel ? null : panel));
   };
@@ -497,48 +482,6 @@ export function TopBar({ navItems }: TopBarProps) {
     setMobileExpandedPanel(null);
   };
 
-  useEffect(() => {
-    if (!normalizedSearchText) return;
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(async () => {
-      setIsSearching(true);
-
-      try {
-        const response = await searchProfiles(
-          normalizedSearchText,
-          controller.signal
-        );
-
-        if (!response.success) {
-          setSearchResults([]);
-          setSearchMessage(response.message || "No se pudo buscar perfiles");
-          return;
-        }
-
-        setSearchResults(response.data);
-        setSearchMessage(response.data.length === 0 ? "Sin resultados" : "");
-      } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
-          return;
-        }
-
-        setSearchResults([]);
-        setSearchMessage("No se pudo buscar perfiles");
-      } finally {
-        setIsSearching(false);
-      }
-    }, 300);
-
-    return () => {
-      controller.abort();
-      clearTimeout(timeoutId);
-    };
-  }, [normalizedSearchText]);
-
-  const showSearchPanel =
-    normalizedSearchText.length > 0 && (isSearching || searchResults.length > 0 || !!searchMessage);
-
   return (
     <>
       <header className="sophium-topbar fixed left-0 right-0 top-0 z-50 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] border-b border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md">
@@ -547,70 +490,12 @@ export function TopBar({ navItems }: TopBarProps) {
           <BrandLockup className="h-8 md:h-12 lg:h-14" />
         </Link>
 
-        <div className="relative ml-2 w-full max-w-[560px] min-w-0 md:ml-4">
-          <label className="sr-only" htmlFor="topbar-search">
-            {t("topbar:search.label", { defaultValue: "Buscar perfiles" })}
-          </label>
-          <div className="flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface-2)] px-4 py-2.5 md:py-3">
-            <span className="text-[var(--text-soft)]" aria-hidden="true">
-              <TopBarNavIcon icon="search" />
-            </span>
-            <input
-              id="topbar-search"
-              type="search"
-              value={searchText}
-              onChange={(event) => onSearchTextChange(event.target.value)}
-              placeholder={t("topbar:search.placeholder", { defaultValue: "Buscar" })}
-              className="w-full bg-transparent text-base font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-soft)] md:text-xl"
-              autoComplete="off"
-            />
-          </div>
-
-          {showSearchPanel ? (
-            <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-40 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-lg">
-              {isSearching ? (
-                <p className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t("topbar:search.searching", { defaultValue: "Buscando..." })}</p>
-              ) : null}
-
-              {!isSearching && searchMessage ? (
-                <p className="px-3 py-2 text-sm text-[var(--text-secondary)]">{searchMessage}</p>
-              ) : null}
-
-              {!isSearching && searchResults.length > 0
-                ? searchResults.map((profile) => (
-                    <button
-                      key={profile.userId}
-                      type="button"
-                      onClick={() => {
-                        const selectedName = `${profile.firstName} ${profile.lastName}`.trim();
-                        setSearchText(selectedName);
-                        setSearchResults([]);
-                        setSearchMessage("");
-                        setMobileDrawerOpen(false);
-                        setDesktopDropdownOpen(null);
-                        router.push(`/perfil?userId=${encodeURIComponent(profile.userId)}`);
-                      }}
-                      className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition hover:bg-[var(--surface-2)]"
-                    >
-                      <UserAvatar
-                        imageUrl={profile.profileImageUrl}
-                        initials={getTwoInitials({
-                          fullName: `${profile.firstName} ${profile.lastName}`.trim(),
-                          fallback: "M",
-                        })}
-                        label={`Foto de perfil de ${`${profile.firstName} ${profile.lastName}`.trim()}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy-800)]"
-                        initialsClassName="text-xs font-bold text-[var(--brand-300)]"
-                      />
-                      <span className="min-w-0 truncate text-sm font-medium text-[var(--text-primary)]">
-                        {profile.firstName} {profile.lastName}
-                      </span>
-                    </button>
-                  ))
-                : null}
-            </div>
-          ) : null}
-        </div>
+        <TopBarSearch
+          onNavigate={() => {
+            setMobileDrawerOpen(false);
+            setDesktopDropdownOpen(null);
+          }}
+        />
 
         <TopBarDesktop
           desktopNavRef={desktopNavRef}
