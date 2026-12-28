@@ -319,16 +319,20 @@ function ThemeSwitch({
     <span
       role="switch"
       aria-checked={enabled}
-      className={`relative inline-flex h-10 w-[4.35rem] items-center rounded-full border transition ${
+      className={`relative inline-flex h-10 w-[4.25rem] items-center rounded-full border transition ${
         enabled
           ? "border-[color:color-mix(in_srgb,var(--brand-500)_60%,transparent)] bg-[var(--brand-500)]"
           : "border-[var(--line)] bg-[var(--surface-muted)]"
       }`}
       aria-label={ariaLabel}
     >
+      {/* Absolute offsets are measured inside the 1px border: the track is
+          68px wide and 40px tall, so its inner box is 66x38. A 32px knob
+          centered vertically leaves 3px above and below; left-[3px] plus a
+          28px shift leaves the same 3px on the right when enabled. */}
       <span
-        className={`absolute top-1 h-8 w-8 rounded-full bg-[var(--surface)] shadow-sm transition ${
-          enabled ? "left-[2.05rem]" : "left-1"
+        className={`absolute left-[3px] top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-[var(--surface)] shadow-sm transition ${
+          enabled ? "translate-x-7" : "translate-x-0"
         }`}
       />
     </span>
