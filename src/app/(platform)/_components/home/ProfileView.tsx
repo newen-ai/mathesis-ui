@@ -17,7 +17,7 @@ import { getCropDrawRect, INITIAL_CROP_STATE, type CropState, type Size } from "
 import { TopBar } from "../TopBar";
 import { EducationCard } from "./EducationCard";
 import { ExperienceCard } from "./ExperienceCard";
-import { getFrameContentSize, ImageCropFrame } from "./ImageCropFrame";
+import { CropZoomSlider, getFrameContentSize, ImageCropFrame } from "./ImageCropFrame";
 import { InteresesCard } from "./InteresesCard";
 import { ProfileAboutCard } from "./ProfileAboutCard";
 import { ProfileBasicInfoModal } from "./ProfileBasicInfoModal";
@@ -28,6 +28,10 @@ type ProfileEditSection = "basicInfo" | "about" | "experience" | "education" | "
 const AVATAR_PREVIEW_SIZE = 220;
 const AVATAR_EXPORT_SIZE = 512;
 const AVATAR_FRAME_FALLBACK: Size = { width: AVATAR_PREVIEW_SIZE, height: AVATAR_PREVIEW_SIZE };
+// Theme tokens (not bg-white / navy text) so the crop editors follow dark mode like the other dialogs.
+const EDITOR_DIALOG_CLASS =
+  "max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl";
+const EDITOR_TITLE_CLASS = "font-display text-scale-4 font-semibold text-[var(--heading-primary)]";
 const EDITOR_SECONDARY_BUTTON_CLASS =
   "inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-scale-2 font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70";
 
@@ -383,7 +387,7 @@ export function ProfileView() {
           <div className="group relative">
             <div
               ref={bannerDisplayRef}
-              className={`h-36 sm:h-52 ${profile.imagenBannerUrl.trim() ? "" : "bg-[linear-gradient(135deg,#0e2d4d,#21476e)]"}`}
+              className={`h-36 sm:h-52 ${profile.imagenBannerUrl.trim() ? "bg-[var(--surface-muted)]" : "bg-[linear-gradient(135deg,#0e2d4d,#21476e)]"}`}
               style={
                 profile.imagenBannerUrl.trim()
                   ? {
@@ -681,15 +685,15 @@ export function ProfileView() {
 
       {bannerEditor ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-3">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl">
-            <h3 className="font-display text-scale-4 font-semibold text-[var(--navy-900)]">
+          <div className={`max-w-3xl ${EDITOR_DIALOG_CLASS}`}>
+            <h3 className={EDITOR_TITLE_CLASS}>
               {t("profileView.bannerEditor.title")}
             </h3>
             <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
               {t("profileView.bannerEditor.description")}
             </p>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex flex-col items-center">
               <ImageCropFrame
                 frameRef={bannerPreviewRef}
                 imageSrc={bannerEditor.sourceDataUrl}
@@ -700,6 +704,11 @@ export function ProfileView() {
                 ariaLabel={t("profileView.aria.bannerPreview")}
                 className="relative w-full max-w-[900px] overflow-hidden rounded-xl border border-[var(--line)] bg-[#173A5C]"
                 style={{ aspectRatio: `${bannerEditor.targetWidth} / ${bannerEditor.targetHeight}` }}
+              />
+              <CropZoomSlider
+                value={bannerEditor.crop}
+                onChange={(crop) => setBannerEditor((current) => (current ? { ...current, crop } : current))}
+                ariaLabel={t("profileView.aria.zoom")}
               />
             </div>
 
@@ -739,15 +748,15 @@ export function ProfileView() {
 
       {avatarEditor ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-3">
-          <div className="w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl">
-            <h3 className="font-display text-scale-4 font-semibold text-[var(--navy-900)]">
+          <div className={`max-w-xl ${EDITOR_DIALOG_CLASS}`}>
+            <h3 className={EDITOR_TITLE_CLASS}>
               {t("profileView.avatarEditor.title")}
             </h3>
             <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
               {t("profileView.avatarEditor.description")}
             </p>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex flex-col items-center">
               <ImageCropFrame
                 frameRef={avatarPreviewRef}
                 imageSrc={avatarEditor.sourceDataUrl}
@@ -757,6 +766,11 @@ export function ProfileView() {
                 fallbackFrameSize={AVATAR_FRAME_FALLBACK}
                 ariaLabel={t("profileView.aria.profilePreview")}
                 className="relative h-[220px] w-[220px] overflow-hidden rounded-full border-4 border-white bg-[#102e4b] shadow-[0_0_0_1px_rgba(15,23,42,0.15)]"
+              />
+              <CropZoomSlider
+                value={avatarEditor.crop}
+                onChange={(crop) => setAvatarEditor((current) => (current ? { ...current, crop } : current))}
+                ariaLabel={t("profileView.aria.zoom")}
               />
             </div>
 
