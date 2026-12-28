@@ -76,6 +76,8 @@
       "changeBannerImage": "Change banner image",
       "profilePhotoOf": "Profile photo of {{name}}",
       "changeProfileImage": "Change profile image",
+      "viewBannerImage": "View banner image",
+      "viewProfileImage": "View profile photo",
       "moreOptions": "More options",
       "bannerPreview": "Banner preview",
       "profilePreview": "Profile preview",
@@ -84,6 +86,7 @@
     "actions": {
       "editProfile": "Edit profile",
       "changeBanner": "Change banner",
+      "viewBanner": "View banner",
       "viewAsMember": "View as member",
       "backToEditMode": "Back to edit mode",
       "blocking": "Blocking...",
@@ -92,6 +95,12 @@
       "saveBanner": "Save banner",
       "saveImage": "Save image",
       "changeImage": "Change image"
+    },
+    "imageViewer": {
+      "avatarAlt": "Your profile photo",
+      "bannerAlt": "Your banner image",
+      "changeHint": "Change",
+      "close": "Close image view"
     },
     "bannerEditor": {
       "title": "Adjust banner image",
