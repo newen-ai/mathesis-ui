@@ -23,8 +23,7 @@
     "join": "Unirse",
     "loading": "Cargando grupos...",
     "empty": "No encontramos grupos con ese criterio.",
-    "floatingCreateAria": "Crear grupo",
-    "comingSoon": "Coming soon"
+    "floatingCreateAria": "Crear grupo"
   },
   "headerActions": {
     "groupInfo": "Ver info del grupo",

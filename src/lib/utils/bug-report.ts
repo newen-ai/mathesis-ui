@@ -123,6 +123,21 @@ function normalizeButtonCorner(value: unknown): BugReportButtonCorner {
   return "bottom-right";
 }
 
+// Mobile routes whose own floating action owns the bottom-right corner: the bug report button
+// is pinned to another corner there (and cannot be dragged). /mensajes keeps its own top-right offset.
+const MOBILE_PINNED_CORNERS: ReadonlyArray<{ path: string; corner: BugReportButtonCorner }> = [
+  { path: "/ateneo/groups", corner: "bottom-left" },
+];
+
+export function getPinnedBugReportCorner(
+  pathname: string,
+  isMobileViewport: boolean
+): BugReportButtonCorner | null {
+  if (!isMobileViewport) return null;
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return MOBILE_PINNED_CORNERS.find((entry) => entry.path === normalized)?.corner ?? null;
+}
+
 export function isBugReportFeatureEnabled() {
   return BUG_REPORT_FEATURE_ENABLED;
 }

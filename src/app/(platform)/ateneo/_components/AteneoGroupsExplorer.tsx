@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { TopBar } from "../../_components/TopBar";
 import { navItems } from "../../_lib/constants";
 import { listAteneoGroups, type AteneoGroup, type AteneoTabKey } from "@/lib/api/ateneo";
@@ -261,8 +260,9 @@ export function AteneoGroupsExplorer() {
     });
   }, [groupMetaLabel, groups, searchText]);
 
-  const onAction = () => {
-    toast.info(t("explorer.comingSoon"));
+  // The group's options (leave, members, edit) live on its info page.
+  const goToGroupInfo = (groupId: string) => {
+    router.push(`/ateneo/groups/${encodeURIComponent(groupId)}/info`);
   };
 
   const goToGroup = (groupId: string) => {
@@ -287,7 +287,7 @@ export function AteneoGroupsExplorer() {
           ) : null}
 
           {filteredGroups.map((group) => (
-            <GroupCard key={group.id} group={group} onAction={onAction} onOpenGroup={goToGroup} t={t} />
+            <GroupCard key={group.id} group={group} onAction={() => goToGroupInfo(group.id)} onOpenGroup={goToGroup} t={t} />
           ))}
 
           {!isLoading && filteredGroups.length === 0 ? (
@@ -297,14 +297,14 @@ export function AteneoGroupsExplorer() {
           ) : null}
         </section>
 
-        <button
-          type="button"
-          onClick={() => toast.info(t("explorer.comingSoon"))}
-          className="fixed bottom-24 right-5 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-500)] text-[2rem] sophium-on-brand shadow-[0_10px_28px_color-mix(in_srgb,var(--brand-500)_45%,transparent)] transition hover:brightness-95 sm:hidden"
+        {/* Sits fully above the mobile navbar (4.4rem + safe area). The bug report button moves to bottom-left on this route. */}
+        <Link
+          href="/ateneo/create"
+          className="fixed bottom-[calc(4.4rem+env(safe-area-inset-bottom)+1rem)] right-4 z-[130] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand-500)] text-[2rem] leading-none sophium-on-brand shadow-[0_10px_28px_color-mix(in_srgb,var(--brand-500)_45%,transparent)] transition hover:brightness-95 sm:hidden"
           aria-label={t("explorer.floatingCreateAria")}
         >
-          +
-        </button>
+          <span aria-hidden="true">+</span>
+        </Link>
       </div>
     </div>
   );

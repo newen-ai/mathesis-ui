@@ -1,11 +1,14 @@
 "use client";
 
 import { BrandSymbol } from "@/components/ui/BrandSymbol";
+import { MOBILE_FOOTER_LAYER_CLASS } from "@/lib/theme/layers";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TopBarNavIcon } from "./TopBarNavIcon";
+import { ICON_CORNER_BADGE_CLASS, UnreadBadge } from "./UnreadBadge";
+import { useUnreadMessagesCount } from "../_lib/hooks/useUnreadMessagesCount";
 
 type FooterOverlayKey = "nexum" | "agora";
 
@@ -138,12 +141,14 @@ function FooterAction({
   icon,
   onClick,
   isCreate,
+  badgeCount = 0,
 }: {
   active?: boolean;
   label: string;
   icon: string;
   onClick: () => void;
   isCreate?: boolean;
+  badgeCount?: number;
 }) {
   if (isCreate) {
     return (
@@ -171,13 +176,14 @@ function FooterAction({
         active ? "text-[var(--brand-700)]" : "text-[var(--text-secondary)]",
       ].join(" ")}
     >
-      <span className="mb-1.5 flex h-7 w-7 items-center justify-center">
+      <span className="relative mb-1.5 flex h-7 w-7 items-center justify-center">
         {icon === "nexum" || icon === "agora" ? (
           // Section symbols from the brand manual: silver at rest, gold while the section is open.
           <BrandSymbol name={icon} finish={active ? "gold" : "silver"} className="h-6" />
         ) : (
           <TopBarNavIcon icon={icon} className="h-6 w-6" />
         )}
+        <UnreadBadge count={badgeCount} className={ICON_CORNER_BADGE_CLASS} />
       </span>
       <span className="whitespace-nowrap text-scale-1 leading-none">{label}</span>
     </button>
@@ -188,6 +194,7 @@ export function MobilePlatformFooter() {
   const pathname = usePathname();
   const router = useRouter();
   const [openOverlay, setOpenOverlay] = useState<FooterOverlayKey | null>(null);
+  const unreadMessagesCount = useUnreadMessagesCount();
   const isWelcomeRoute = pathname === "/bienvenida" || pathname.startsWith("/bienvenida/");
 
   const overlayConfig = useMemo(() => {
@@ -310,7 +317,7 @@ export function MobilePlatformFooter() {
       ) : null}
 
       <nav
-        className="fixed inset-x-0 z-[120] min-h-[4.4rem] border-b border-t border-[var(--line)] bg-[var(--surface)] px-2 pt-2 md:hidden"
+        className={`fixed inset-x-0 ${MOBILE_FOOTER_LAYER_CLASS} min-h-[4.4rem] border-b border-t border-[var(--line)] bg-[var(--surface)] px-2 pt-2 md:hidden`}
         style={{ bottom: 0, paddingBottom: "max(env(safe-area-inset-bottom), 0.35rem)" }}
         aria-label="Navegación inferior"
       >
@@ -345,6 +352,7 @@ export function MobilePlatformFooter() {
               label="Mensajes"
               icon="message"
               active={isMessagesActive}
+              badgeCount={unreadMessagesCount}
               onClick={() => {
                 closeOverlay();
                 router.push("/mensajes");
