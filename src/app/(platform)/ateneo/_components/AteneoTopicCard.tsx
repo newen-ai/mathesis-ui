@@ -202,12 +202,14 @@ export function AteneoTopicCard({ topic, topicHref, variant, showRecommendedBadg
 
   return (
     <>
+      {/* Mobile: the card bleeds to the screen edges (-mx-8 cancels the px-4 of <main> plus the px-4 of
+          AteneoGroupMiddleColumn), so it uses the whole width like other feed apps. sm+: rounded card as before. */}
       <article
         role="link"
         tabIndex={0}
         onClick={handleCardClick}
         onKeyDown={handleCardKeyDown}
-        className="cursor-pointer rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 transition hover:border-[var(--brand-700)] hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-500)] focus-visible:ring-offset-2"
+        className="-mx-8 cursor-pointer rounded-none border-y border-[var(--line)] sm:mx-0 sm:rounded-2xl sm:border-x bg-[var(--surface)] px-4 py-4 transition hover:border-[var(--brand-700)] hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-500)] focus-visible:ring-offset-2"
         aria-label={`Ver tema ${topic.title}`}
       >
         {/* Mobile: avatar shares the header row and the body spans the full card width.
