@@ -507,7 +507,12 @@ export function VerbumGame({ date }: { date: string | null }) {
         </VerbumDialog>
       ) : null}
       {dialog === "win" && state?.play.status === "WON" ? (
-        <VerbumDialog title={t("verbum.result.wonTitle")} closeLabel={t("verbum.actions.close")} onClose={closeDialog}>
+        <VerbumDialog
+          title={t("verbum.result.wonTitle")}
+          closeLabel={t("verbum.actions.close")}
+          onClose={closeDialog}
+          variant="centered"
+        >
           <VerbumWinShare state={state} />
         </VerbumDialog>
       ) : null}

@@ -25,6 +25,34 @@ describe("VerbumDialog", () => {
     expect(layerValue(MODAL_LAYER_CLASS)).toBeGreaterThan(layerValue(MOBILE_FOOTER_LAYER_CLASS));
   });
 
+  it("centers the result dialog on mobile instead of a bottom sheet", () => {
+    render(
+      <VerbumDialog title="¡Lo lograste!" closeLabel="Cerrar" onClose={() => {}} variant="centered">
+        <p>Contenido</p>
+      </VerbumDialog>
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "¡Lo lograste!" });
+    const overlayClasses = (dialog.parentElement as HTMLElement).className.split(/\s+/);
+
+    expect(overlayClasses).toContain("items-center");
+    expect(overlayClasses).not.toContain("items-end");
+    expect(overlayClasses.join(" ")).toContain("env(safe-area-inset-bottom)");
+    expect(dialog.className.split(/\s+/)).toContain("rounded-3xl");
+    expect(dialog.className).not.toContain("rounded-t-3xl");
+  });
+
+  it("is a bottom sheet on mobile by default", () => {
+    render(
+      <VerbumDialog title="Ayuda" closeLabel="Cerrar" onClose={() => {}}>
+        <p>Contenido</p>
+      </VerbumDialog>
+    );
+
+    const overlayClasses = (screen.getByRole("dialog").parentElement as HTMLElement).className.split(/\s+/);
+    expect(overlayClasses).toContain("items-end");
+  });
+
   it("closes on overlay click and Escape, not on clicks inside the sheet", () => {
     const onClose = vi.fn();
     render(
