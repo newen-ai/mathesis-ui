@@ -368,6 +368,7 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 
 ## Current Active UI Directions (2026-12-23 Ateneo Topic Cards on Mobile)
 - `AteneoTopicCard` (feed, group topic list, suggested-group topics): below `sm`, the avatar sits in a header row with group, author and time, and title, text, link previews, media and actions span the full card width (no empty column under the avatar). From `sm` up, keep the avatar | content columns.
+- (2026-12-28) Below `sm`, the topic card itself spans the whole screen width: it bleeds over the page and middle-column side padding, with square corners and only top/bottom borders; the card keeps its own inner padding so text never touches the screen edge. From `sm` up it stays a rounded, bordered card.
 
 ## Current Active UI Directions (2026-12-28 Profile Photo and Banner Crop Editors)
 - The "Ajustar foto de perfil" and "Ajustar imagen de banner" editors behave like a standard cropper: at the minimum zoom the image covers the whole frame ("cover"), dragging stops at the image edges and zooming out (wheel or pinch) keeps the frame covered, so no empty area is ever shown or saved. The geometry lives in `src/lib/utils/image-crop.ts` and the shared frame in `ImageCropFrame`; the saved image uses the same geometry as the preview.
