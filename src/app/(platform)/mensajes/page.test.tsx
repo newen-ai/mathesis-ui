@@ -131,24 +131,27 @@ describe("MensajesPage conversation switching", () => {
 });
 
 describe("MensajesPage title", () => {
-  async function openConversation() {
+  async function loadList() {
     render(<MensajesPage />);
     await advance(LIST_DELAY_MS + 50);
-    fireEvent.click((await screen.findAllByText("Bruno Test"))[0].closest("button")!);
-    await advance(100);
+    await screen.findAllByText("Bruno Test");
   }
 
-  it("keeps the Mensajes title visible on desktop with a conversation open", async () => {
-    await openConversation();
-
-    expect(screen.getByRole("heading", { level: 1, name: "Mensajes" })).toBeInTheDocument();
-  });
-
-  it("hides the Mensajes title on mobile with a conversation open", async () => {
-    stubViewport(true);
-    await openConversation();
-
+  function expectNoTitle() {
     expect(screen.queryByRole("heading", { level: 1, name: "Mensajes" })).not.toBeInTheDocument();
+  }
+
+  it.each([
+    ["desktop", false],
+    ["mobile", true],
+  ])("never shows the Mensajes title card on %s, with or without a conversation open", async (_label, isMobile) => {
+    if (isMobile) stubViewport(true);
+    await loadList();
+    expectNoTitle();
+
+    fireEvent.click(screen.getAllByText("Bruno Test")[0].closest("button")!);
+    await advance(100);
+    expectNoTitle();
   });
 });
 
