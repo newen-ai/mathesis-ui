@@ -132,7 +132,7 @@ function ProfileAboutModal({ initialAbout, isSaving, saveError, onSave, onClose 
           autoFocus
           onChange={(event) => setAboutDraft(event.target.value)}
         />
-        <span className="text-right text-xs text-[var(--text-soft)]">
+        <span className="text-right text-scale-1 text-[var(--text-soft)]">
           {aboutDraft.length}/{ABOUT_MAX_LENGTH}
         </span>
       </label>
