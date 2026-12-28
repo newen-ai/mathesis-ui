@@ -8,6 +8,7 @@ import {
   normalizePathname,
   resolveSessionGateRedirect,
 } from "@/lib/auth/session-gate-redirect";
+import { useSessionRefresh } from "@/lib/auth/useSessionRefresh";
 import { LegalAcceptanceGate } from "./LegalAcceptanceGate";
 
 type SessionGateProps = {
@@ -24,6 +25,8 @@ export function SessionGate({ children }: SessionGateProps) {
   const [needsLegalAcceptance, setNeedsLegalAcceptance] = useState(false);
 
   const loginPath = useMemo(() => buildLoginPath(pathname), [pathname]);
+
+  useSessionRefresh(sessionState === "authenticated");
 
   useEffect(() => {
     let isMounted = true;

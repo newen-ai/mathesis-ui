@@ -442,6 +442,20 @@ export async function getSessionAccessDecision(): Promise<SessionAccessDecision>
 	}
 }
 
+export type SessionRefreshResult = "refreshed" | "unauthenticated" | "failed";
+
+// Renews the session cookie (POST /auth/refresh). "failed" (network, rate limit, 5xx) keeps the current
+// session: it is still valid until it expires and the next renewal tries again.
+export async function refreshSession(): Promise<SessionRefreshResult> {
+	try {
+		const response = await apiRequest("/auth/refresh", { method: "POST" });
+		if (response.status === 401) return "unauthenticated";
+		return response.ok ? "refreshed" : "failed";
+	} catch {
+		return "failed";
+	}
+}
+
 export async function completeWelcomeOnboarding(): Promise<AuthServiceResponse> {
 	try {
 		const response = await apiRequest("/auth/onboarding/complete", {
