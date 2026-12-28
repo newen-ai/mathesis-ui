@@ -89,7 +89,8 @@
       "block": "Block",
       "report": "Report",
       "saveBanner": "Save banner",
-      "saveImage": "Save image"
+      "saveImage": "Save image",
+      "changeImage": "Change image"
     },
     "bannerEditor": {
       "title": "Adjust banner image",
