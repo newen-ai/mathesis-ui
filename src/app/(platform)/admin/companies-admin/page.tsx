@@ -162,7 +162,6 @@ export default function CompaniesAdminPage() {
     <ModulePage
       title="Sophium Empresarios"
       subtitle="Dashboard del administrador de Sophium Empresarios. Revisá solicitudes y confirmá acceso a la badge."
-      subtitleClassName="mt-1 text-sm text-[var(--text-primary)]"
     >
       <AppCard className="p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandSymbol } from "@/components/ui/BrandSymbol";
+import { MOBILE_FOOTER_LAYER_CLASS } from "@/lib/theme/layers";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -316,7 +317,7 @@ export function MobilePlatformFooter() {
       ) : null}
 
       <nav
-        className="fixed inset-x-0 z-[120] min-h-[4.4rem] border-b border-t border-[var(--line)] bg-[var(--surface)] px-2 pt-2 md:hidden"
+        className={`fixed inset-x-0 ${MOBILE_FOOTER_LAYER_CLASS} min-h-[4.4rem] border-b border-t border-[var(--line)] bg-[var(--surface)] px-2 pt-2 md:hidden`}
         style={{ bottom: 0, paddingBottom: "max(env(safe-area-inset-bottom), 0.35rem)" }}
         aria-label="Navegación inferior"
       >
