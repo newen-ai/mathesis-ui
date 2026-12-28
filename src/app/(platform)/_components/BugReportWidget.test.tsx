@@ -3,8 +3,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() } }));
+const pathnameRef = vi.hoisted(() => ({ current: "/login" }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/login",
+  usePathname: () => pathnameRef.current,
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/utils/bug-report", async (importOriginal) => ({
@@ -24,6 +25,7 @@ vi.mock("@/lib/api/profile", async (importOriginal) => ({
   submitBugReport: submitBugReportMock,
 }));
 
+import { getPinnedBugReportCorner } from "@/lib/utils/bug-report";
 import { BugReportWidget } from "./BugReportWidget";
 
 async function openAndFill() {
@@ -39,6 +41,7 @@ const submitButton = () => screen.getByRole("button", { name: "Enviar reporte" }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  pathnameRef.current = "/login";
   window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   window.localStorage.clear();
   submitBugReportMock.mockResolvedValue({ success: true, message: "BUG_REPORT_CREATED" });
@@ -76,5 +79,37 @@ describe("BugReportWidget", () => {
     await waitFor(() => expect(submitBugReportMock).toHaveBeenCalledTimes(1));
     expect(submitBugReportMock.mock.calls[0][0].contactEmail).toBeUndefined();
     expect(submitBugReportMock.mock.calls[0][0].captchaToken).toBeUndefined();
+  });
+});
+
+describe("BugReportWidget position by route", () => {
+  const PHONE_WIDTH = 390;
+
+  function renderOnPhone(pathname: string) {
+    pathnameRef.current = pathname;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: PHONE_WIDTH });
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    render(<BugReportWidget />);
+    return screen.getByRole("button", { name: "Abrir reportar bug" }).parentElement as HTMLElement;
+  }
+
+  it("moves to the bottom-left on the mobile groups explorer, leaving the right corner to the create button", () => {
+    const anchor = renderOnPhone("/ateneo/groups");
+    expect(anchor.style.left).toBe("16px");
+  });
+
+  it("stays at the bottom-right on other mobile routes, including a group page", () => {
+    const anchor = renderOnPhone("/ateneo/groups/g1");
+    expect(anchor.style.left).toBe(`${PHONE_WIDTH - 16 - 56}px`);
+  });
+});
+
+describe("getPinnedBugReportCorner", () => {
+  it("pins bottom-left only on the groups explorer on mobile", () => {
+    expect(getPinnedBugReportCorner("/ateneo/groups", true)).toBe("bottom-left");
+    expect(getPinnedBugReportCorner("/ateneo/groups/", true)).toBe("bottom-left");
+    expect(getPinnedBugReportCorner("/ateneo/groups", false)).toBeNull();
+    expect(getPinnedBugReportCorner("/ateneo/groups/g1", true)).toBeNull();
+    expect(getPinnedBugReportCorner("/ateneo", true)).toBeNull();
   });
 });
