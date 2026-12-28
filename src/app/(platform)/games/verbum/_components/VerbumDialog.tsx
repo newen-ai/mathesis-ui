@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { MODAL_LAYER_CLASS } from "@/lib/theme/layers";
 
 type VerbumDialogProps = {
   title: string;
@@ -9,7 +11,8 @@ type VerbumDialogProps = {
   children: ReactNode;
 };
 
-// Centered modal with overlay. Escape or a click on the overlay closes it.
+// Bottom sheet on mobile, centered modal from sm up. Rendered in a portal on the modal layer
+// so it covers the mobile footer. Escape or a click on the overlay closes it.
 export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDialogProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -22,9 +25,9 @@ export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDia
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--accent-overlay)] p-0 sm:items-center sm:p-4"
+      className={`fixed inset-0 ${MODAL_LAYER_CLASS} flex items-end justify-center bg-[var(--accent-overlay)] p-0 sm:items-center sm:p-4`}
       onClick={onClose}
     >
       <div
@@ -50,6 +53,7 @@ export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDia
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

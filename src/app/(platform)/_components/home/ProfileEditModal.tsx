@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { MODAL_LAYER_CLASS } from "@/lib/theme/layers";
 
 type ProfileEditModalProps = {
   title: string;
@@ -17,7 +18,7 @@ type ProfileEditModalProps = {
 
 /**
  * Shared overlay used by every profile edit flow.
- * Rendered in a portal above the mobile platform footer (z-[120]).
+ * Rendered in a portal on the shared modal layer, above the mobile platform footer.
  * Mobile: bottom sheet; desktop: centered dialog. Header and footer stay fixed while the body scrolls.
  */
 export function ProfileEditModal({
@@ -53,7 +54,7 @@ export function ProfileEditModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[130] flex items-end justify-center bg-black/45 sm:items-center sm:px-3 sm:py-6"
+      className={`fixed inset-0 ${MODAL_LAYER_CLASS} flex items-end justify-center bg-black/45 sm:items-center sm:px-3 sm:py-6`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isBusy) {
           onClose();
