@@ -373,3 +373,6 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 ## Current Active UI Directions (2026-12-28 Profile Photo and Banner Crop Editors)
 - The "Ajustar foto de perfil" and "Ajustar imagen de banner" editors behave like a standard cropper: at the minimum zoom the image covers the whole frame ("cover"), dragging stops at the image edges and zooming out (wheel or pinch) keeps the frame covered, so no empty area is ever shown or saved. The geometry lives in `src/lib/utils/image-crop.ts` and the shared frame in `ImageCropFrame`; the saved image uses the same geometry as the preview.
 - Both editors include a "Cambiar imagen" button (between save and cancel) that opens the file picker and restarts zoom and position.
+- Both editors show a zoom slider under the frame (`CropZoomSlider`). At the minimum zoom the image fits one side of the frame exactly, so it only moves along the other axis; zooming in frees the other one (the tips say so).
+- The editor dialogs use theme tokens like the other dialogs (`--surface`, `--line`, `--heading-primary`), never `bg-white` or navy text, so they follow dark mode.
+- The profile banner has a `--surface-muted` background under the image, so it never shows a white area in dark mode while the image loads.

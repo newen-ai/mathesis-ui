@@ -2,8 +2,11 @@
 
 import { CSSProperties, PointerEvent, RefObject, useEffect, useRef, useState } from "react";
 import {
+  clampCropScale,
   clampCropState,
   getCropDrawRect,
+  MAX_CROP_SCALE,
+  MIN_CROP_SCALE,
   type CropState,
   type Size,
 } from "@/lib/utils/image-crop";
@@ -188,5 +191,31 @@ export function ImageCropFrame({
         style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       />
     </div>
+  );
+}
+
+type CropZoomSliderProps = {
+  value: CropState;
+  onChange: (next: CropState) => void;
+  ariaLabel: string;
+};
+
+/**
+ * Visible zoom control. At the minimum zoom the image fits one side of the frame exactly, so it
+ * can only move along the other one; zooming in is what frees the other axis.
+ * Offsets are clamped by `ImageCropFrame` when drawing and saving.
+ */
+export function CropZoomSlider({ value, onChange, ariaLabel }: CropZoomSliderProps) {
+  return (
+    <input
+      type="range"
+      min={MIN_CROP_SCALE}
+      max={MAX_CROP_SCALE}
+      step={0.01}
+      value={clampCropScale(value.scale)}
+      onChange={(event) => onChange({ ...value, scale: Number(event.target.value) })}
+      aria-label={ariaLabel}
+      className="mt-4 w-full max-w-[420px] accent-[var(--brand-700)]"
+    />
   );
 }
