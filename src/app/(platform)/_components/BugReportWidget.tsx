@@ -28,6 +28,7 @@ import {
   createBugReportScreenshot,
   createEmptyBugReportDraft,
   dataUrlToFile,
+  getPinnedBugReportCorner,
   isBugReportFeatureEnabled,
   readBugReportDraft,
   saveBugReportButtonCorner,
@@ -214,6 +215,12 @@ export function BugReportWidget() {
     );
   }, [buttonCorner]);
   const isMessagesMobileTopRight = isMessagesRoute && isMobileViewport;
+  const pinnedCorner = getPinnedBugReportCorner(pathname, isMobileViewport);
+  const isPinned = isMessagesRoute || pinnedCorner !== null;
+  const pinnedCornerPosition =
+    pinnedCorner && typeof window !== "undefined"
+      ? getCornerPosition(pinnedCorner, BUG_REPORT_BUTTON_SIZE, BUG_REPORT_BUTTON_SIZE)
+      : null;
   const messagesDesktopButtonPosition = useMemo(() => {
     if (typeof window === "undefined") {
       return {
@@ -236,6 +243,11 @@ export function BugReportWidget() {
         )}px`,
         top: "152px",
       }
+    : pinnedCornerPosition
+      ? {
+          left: `${pinnedCornerPosition.left}px`,
+          top: `${pinnedCornerPosition.top}px`,
+        }
     : isMessagesRoute
       ? {
           left: `${messagesDesktopButtonPosition.left}px`,
@@ -427,7 +439,7 @@ export function BugReportWidget() {
   };
 
   const handleButtonPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (isMessagesRoute) {
+    if (isPinned) {
       return;
     }
 
@@ -867,7 +879,7 @@ export function BugReportWidget() {
           onPointerUp={handleButtonPointerUp}
           onPointerCancel={handleButtonPointerCancel}
           className={`relative z-[142] inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--brand-300)] bg-[var(--brand-500)] shadow-[0_14px_30px_color-mix(in_srgb,var(--brand-700)_30%,transparent)] transition hover:translate-y-[-1px] hover:brightness-95 ${
-            isMessagesRoute ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
+            isPinned ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
           }`}
           aria-label={isOpen ? "Cerrar reportar bug" : "Abrir reportar bug"}
           title="Reportar bug"

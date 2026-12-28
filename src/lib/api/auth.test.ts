@@ -9,6 +9,7 @@ import {
   getSessionUserId,
   login,
   logout,
+  refreshSession,
   register,
   requestPasswordReset,
   requestVerificationEmail,
@@ -78,6 +79,31 @@ describe("auth service calls", () => {
 
     expect((await logout()).message).toBe("No pudimos cerrar la sesión en el servidor.");
     expect((await completeWelcomeOnboarding()).message).toBe("No pudimos completar la bienvenida en el servidor.");
+  });
+});
+
+describe("refreshSession", () => {
+  it("calls POST /auth/refresh without a body (contract)", async () => {
+    const mock = mockFetch({ status: 200, body: { success: true, message: "SESSION_REFRESHED", data: { user: {} } } });
+
+    expect(await refreshSession()).toBe("refreshed");
+    expect(mock.last.method).toBe("POST");
+    expect(mock.last.path).toBe("/auth/refresh");
+    expect(mock.last.body).toBeUndefined();
+  });
+
+  it.each([
+    [401, "unauthenticated"],
+    [429, "failed"],
+    [500, "failed"],
+  ] as const)("maps HTTP %s to %s", async (status, expected) => {
+    mockFetch({ status, body: {} });
+    expect(await refreshSession()).toBe(expected);
+  });
+
+  it("fails softly when the network fails", async () => {
+    mockFetch(new TypeError("Failed to fetch"));
+    expect(await refreshSession()).toBe("failed");
   });
 });
 

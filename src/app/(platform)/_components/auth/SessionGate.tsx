@@ -8,6 +8,7 @@ import {
   normalizePathname,
   resolveSessionGateRedirect,
 } from "@/lib/auth/session-gate-redirect";
+import { useSessionRefresh } from "@/lib/auth/useSessionRefresh";
 import { LegalAcceptanceGate } from "./LegalAcceptanceGate";
 
 type SessionGateProps = {
@@ -24,6 +25,8 @@ export function SessionGate({ children }: SessionGateProps) {
   const [needsLegalAcceptance, setNeedsLegalAcceptance] = useState(false);
 
   const loginPath = useMemo(() => buildLoginPath(pathname), [pathname]);
+
+  useSessionRefresh(sessionState === "authenticated");
 
   useEffect(() => {
     let isMounted = true;
@@ -74,10 +77,10 @@ export function SessionGate({ children }: SessionGateProps) {
     return (
       <div className="sophium-shell flex min-h-screen items-center justify-center px-4">
         <div className="sophium-card w-full max-w-md p-6 text-center">
-          <p className="font-display text-2xl font-semibold text-slate-900">
+          <p className="font-display text-2xl font-semibold text-[var(--text-primary)]">
             Verificando sesión
           </p>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Estamos validando tu acceso seguro a Sophium.
           </p>
         </div>

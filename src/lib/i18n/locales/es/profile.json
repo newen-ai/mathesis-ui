@@ -78,7 +78,8 @@
       "changeProfileImage": "Cambiar imagen de perfil",
       "moreOptions": "Más opciones",
       "bannerPreview": "Previsualización de banner",
-      "profilePreview": "Previsualización de perfil"
+      "profilePreview": "Previsualización de perfil",
+      "zoom": "Zoom"
     },
     "actions": {
       "editProfile": "Editar perfil",
@@ -89,17 +90,18 @@
       "block": "Bloquear",
       "report": "Denunciar",
       "saveBanner": "Guardar banner",
-      "saveImage": "Guardar imagen"
+      "saveImage": "Guardar imagen",
+      "changeImage": "Cambiar imagen"
     },
     "bannerEditor": {
       "title": "Ajustar imagen de banner",
       "description": "Arrastrá para mover y usá la rueda del mouse para acercar o alejar. Esta vista muestra lo que se verá en tu encabezado.",
-      "tip": "Tip: mové el banner hasta alinear la zona importante. El resto quedará fuera del área visible."
+      "tip": "Tip: la imagen siempre llena el banner. Para moverla hacia un lado que ya llena, acercá con el control de zoom y después arrastrá."
     },
     "avatarEditor": {
       "title": "Ajustar foto de perfil",
       "description": "Mové y ajustá la imagen para previsualizar exactamente lo que se verá en el círculo.",
-      "tip": "Arrastrá la imagen con el mouse para posicionarla. Usá la rueda del mouse para acercar o alejar."
+      "tip": "Arrastrá la imagen para posicionarla. Acercá con el control de zoom, la rueda del mouse o pellizcando; así también podés moverla hacia los costados."
     },
     "blockModal": {
       "title": "Bloquear usuario",

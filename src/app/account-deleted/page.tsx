@@ -26,7 +26,7 @@ export default function AccountDeletedPage() {
             <div className="mt-8 flex items-center justify-center">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center rounded-full bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                className="inline-flex items-center justify-center sophium-on-brand rounded-full bg-[var(--brand-500)] px-5 py-2.5 text-sm font-semibold transition hover:brightness-95"
               >
                 {t("accountDeleted.goHome")}
               </Link>

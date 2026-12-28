@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { MODAL_LAYER_CLASS } from "@/lib/theme/layers";
 
 type ProfileEditModalProps = {
   title: string;
@@ -17,7 +18,7 @@ type ProfileEditModalProps = {
 
 /**
  * Shared overlay used by every profile edit flow.
- * Rendered in a portal above the mobile platform footer (z-[120]).
+ * Rendered in a portal on the shared modal layer, above the mobile platform footer.
  * Mobile: bottom sheet; desktop: centered dialog. Header and footer stay fixed while the body scrolls.
  */
 export function ProfileEditModal({
@@ -53,7 +54,7 @@ export function ProfileEditModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[130] flex items-end justify-center bg-black/45 sm:items-center sm:px-3 sm:py-6"
+      className={`fixed inset-0 ${MODAL_LAYER_CLASS} flex items-end justify-center bg-black/45 sm:items-center sm:px-3 sm:py-6`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isBusy) {
           onClose();
@@ -79,7 +80,7 @@ export function ProfileEditModal({
             onClick={onClose}
             disabled={isBusy}
             aria-label={t("common.close")}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[1.25rem] leading-none text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-scale-4 leading-none text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             ×
           </button>
@@ -119,7 +120,7 @@ export function ProfileModalPrimaryButton({
       form={form}
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center rounded-xl bg-[var(--brand-700)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-800)] disabled:cursor-not-allowed disabled:opacity-70"
+      className="inline-flex items-center rounded-xl bg-[var(--brand-700)] px-4 py-2 text-scale-2 font-semibold text-white transition hover:bg-[var(--brand-800)] disabled:cursor-not-allowed disabled:opacity-70"
     >
       {children}
     </button>
@@ -132,7 +133,7 @@ export function ProfileModalSecondaryButton({ onClick, disabled, children }: Mod
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
+      className="inline-flex items-center rounded-xl border border-[var(--line)] px-4 py-2 text-scale-2 font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-70"
     >
       {children}
     </button>
@@ -146,7 +147,7 @@ export function ProfileModalError({ message, tone = "error" }: { message: string
 
   return (
     <p
-      className={`mt-4 rounded-lg border px-3 py-2 text-xs font-semibold ${
+      className={`mt-4 rounded-lg border px-3 py-2 text-scale-2 font-semibold ${
         tone === "error"
           ? "border-[var(--danger-line)] bg-[var(--danger-soft)] text-[var(--danger-500)]"
           : "border-[var(--pending-line)] bg-[var(--pending-soft)] text-[var(--pending-500)]"

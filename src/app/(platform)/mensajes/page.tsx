@@ -1137,7 +1137,9 @@ export default function MensajesPage() {
     <ModulePage
       title={t("page.title")}
       subtitle={t("page.subtitle")}
-      hideHeader={isConversationDetailMode}
+      // Owner decision: Messages has no title card at all (the top bar already says where you are), so
+      // the layout never jumps when a conversation opens or closes.
+      hideHeader
       lockDesktopScroll
     >
       <AppCard className="-mx-4 overflow-hidden rounded-none border-x-0 p-0 sm:-mx-6 md:mx-0 md:h-full md:min-h-0 md:rounded-2xl md:border-x">
