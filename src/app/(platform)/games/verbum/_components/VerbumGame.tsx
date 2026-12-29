@@ -27,6 +27,7 @@ import {
 import { VerbumClock } from "./VerbumClock";
 import { VerbumDialog } from "./VerbumDialog";
 import { VerbumCalendarContent, VerbumHelpContent, VerbumStatsContent } from "./VerbumPanels";
+import { VerbumTheme } from "./VerbumTheme";
 import { VerbumBoard, VerbumKeyboard, verbumRevealDurationMs, verbumWinBounceDurationMs } from "./VerbumTiles";
 import { initialVerbumPlayState, isVerbumFinished, verbumGuessFromSlots, verbumPlayReducer } from "./verbumPlayReducer";
 import { useEndExpiredSession, useVerbumRequest } from "./useVerbumRequest";
@@ -458,6 +459,7 @@ export function VerbumGame({ date }: { date: string | null }) {
         </AppCard>
       ) : state ? (
         <>
+          <VerbumTheme theme={state.puzzle.theme} label={t("verbum.themeLabel")} />
           <div className="relative">
             <div
               aria-live="polite"

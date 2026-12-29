@@ -18,6 +18,7 @@
     "tagline": "The word of the day",
     "puzzleLabel": "#{{number}} · {{date}}",
     "archiveBadge": "Past day",
+    "themeLabel": "Theme",
     "backToToday": "Go to today's puzzle",
     "loading": "Loading the puzzle…",
     "actions": {
