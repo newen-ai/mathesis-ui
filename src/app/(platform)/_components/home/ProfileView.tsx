@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { ReportDialog, type ReportTarget } from "@/app/(platform)/_components/ReportDialog";
@@ -21,6 +21,7 @@ import { CropZoomSlider, getFrameContentSize, ImageCropFrame } from "./ImageCrop
 import { InteresesCard } from "./InteresesCard";
 import { ProfileAboutCard } from "./ProfileAboutCard";
 import { ProfileBasicInfoModal } from "./ProfileBasicInfoModal";
+import { ProfileImageViewer, type ProfileImageKind } from "./ProfileImageViewer";
 import { ProfileInitializationView } from "./ProfileInitializationView";
 
 type ProfileEditSection = "basicInfo" | "about" | "experience" | "education" | "interests";
@@ -113,6 +114,34 @@ async function renderCropFromEditor(state: CropEditorState, frame: Size, output:
   return canvas.toDataURL("image/jpeg", 0.92);
 }
 
+/** Eye when tapping opens the full-size view, camera when it goes straight to the file picker. */
+function HeaderImageIcon({ hasImage, className }: { hasImage: boolean; className: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {hasImage ? (
+        <>
+          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      ) : (
+        <>
+          <path d="M4 7h3l2-2h6l2 2h3v12H4z" />
+          <circle cx="12" cy="13" r="3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function buildHeadline(puesto: string, empresa: string, city: string, fallback: string) {
   const firstPart = [puesto, empresa].filter((item) => item.trim().length > 0).join(" · ");
   if (!firstPart && !city) {
@@ -141,6 +170,7 @@ export function ProfileView() {
   const [avatarEditor, setAvatarEditor] = useState<AvatarEditorState | null>(null);
   const [bannerEditor, setBannerEditor] = useState<BannerEditorState | null>(null);
   const [headerImageError, setHeaderImageError] = useState<string | null>(null);
+  const [viewedImageKind, setViewedImageKind] = useState<ProfileImageKind | null>(null);
   const [isHeaderActionsOpen, setIsHeaderActionsOpen] = useState(false);
   const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
   const [blockReasonNote, setBlockReasonNote] = useState("");
@@ -181,6 +211,26 @@ export function ProfileView() {
     profile.locationCity,
     t("profileView.headlineFallback")
   );
+
+  const headerImageUrls: Record<ProfileImageKind, string> = {
+    avatar: profile.imagenPerfilUrl.trim(),
+    banner: profile.imagenBannerUrl.trim(),
+  };
+
+  const openHeaderImagePicker = (kind: ProfileImageKind) => {
+    (kind === "avatar" ? avatarInputRef : bannerInputRef).current?.click();
+  };
+
+  // With an image, tapping it shows it full size first; without one, it goes straight to the picker.
+  const onHeaderImageClick = (kind: ProfileImageKind) => {
+    if (headerImageUrls[kind]) {
+      setViewedImageKind(kind);
+      return;
+    }
+    openHeaderImagePicker(kind);
+  };
+
+  const onCloseImageViewer = useCallback(() => setViewedImageKind(null), []);
 
   const onStartSectionEdit = (section: ProfileEditSection) => {
     setActiveEditSection(section);
@@ -401,26 +451,14 @@ export function ProfileView() {
             {canEditProfile ? (
               <button
                 type="button"
-                onClick={() => bannerInputRef.current?.click()}
+                onClick={() => onHeaderImageClick("banner")}
                 disabled={isSavingProfile}
                 className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition hover:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed"
-                aria-label={t("profileView.aria.changeBannerImage")}
+                aria-label={t(headerImageUrls.banner ? "profileView.aria.viewBannerImage" : "profileView.aria.changeBannerImage")}
               >
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/35 px-4 py-2 text-scale-2 font-semibold">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 7h3l2-2h6l2 2h3v12H4z" />
-                    <circle cx="12" cy="13" r="3" />
-                  </svg>
-                  {t("profileView.actions.changeBanner")}
+                  <HeaderImageIcon hasImage={Boolean(headerImageUrls.banner)} className="h-4 w-4" />
+                  {t(headerImageUrls.banner ? "profileView.actions.viewBanner" : "profileView.actions.changeBanner")}
                 </span>
               </button>
             ) : null}
@@ -440,24 +478,12 @@ export function ProfileView() {
               {canEditProfile ? (
                 <button
                   type="button"
-                  onClick={() => avatarInputRef.current?.click()}
+                  onClick={() => onHeaderImageClick("avatar")}
                   disabled={isSavingProfile}
                   className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition hover:opacity-100 group-hover:opacity-100 disabled:cursor-not-allowed"
-                  aria-label={t("profileView.aria.changeProfileImage")}
+                  aria-label={t(headerImageUrls.avatar ? "profileView.aria.viewProfileImage" : "profileView.aria.changeProfileImage")}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 7h3l2-2h6l2 2h3v12H4z" />
-                    <circle cx="12" cy="13" r="3" />
-                  </svg>
+                  <HeaderImageIcon hasImage={Boolean(headerImageUrls.avatar)} className="h-5 w-5" />
                 </button>
               ) : null}
             </div>
@@ -818,6 +844,19 @@ export function ProfileView() {
           onClose={() => {
             clearProfileSaveError();
             onCloseSectionEdit();
+          }}
+        />
+      ) : null}
+
+      {canEditProfile && viewedImageKind && headerImageUrls[viewedImageKind] ? (
+        <ProfileImageViewer
+          kind={viewedImageKind}
+          imageUrl={headerImageUrls[viewedImageKind]}
+          disabled={isSavingProfile}
+          onClose={onCloseImageViewer}
+          onChangeImage={() => {
+            setViewedImageKind(null);
+            openHeaderImagePicker(viewedImageKind);
           }}
         />
       ) : null}
