@@ -27,6 +27,7 @@ import { getSessionUserId } from "@/lib/api/auth";
 import { resolveDateLocale } from "@/lib/utils/relative-time";
 import { AteneoKickMemberModal } from "./AteneoKickMemberModal";
 import { AteneoRemovedTopicPreviewModal } from "./AteneoRemovedTopicPreviewModal";
+import { AteneoGroupHeaderIcon } from "./AteneoGroupIcon";
 import { AteneoGroupMeta } from "./AteneoLocalizedLabels";
 
 type AteneoGroupMembersPanelProps = {
@@ -62,23 +63,10 @@ function displayName(person: { firstName?: string | null; lastName?: string | nu
   return [person.firstName, person.lastName].filter(Boolean).join(" ").trim() || fallback;
 }
 
-function GroupHeaderIcon() {
-  return (
-    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--brand-500)]">
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="8.5" cy="9" r="2.2" />
-        <circle cx="15.5" cy="10.5" r="2.2" />
-        <path d="M4.5 18.5a4 4 0 0 1 8 0" />
-        <path d="M11.5 18.5a4 4 0 0 1 8 0" />
-      </svg>
-    </div>
-  );
-}
-
 function GroupHeader({ group }: { group: AteneoGroup }) {
   return (
     <div className="flex min-w-0 items-start gap-3">
-      <GroupHeaderIcon />
+      <AteneoGroupHeaderIcon icon={group.icon} />
       <div>
         <h1 className="font-display text-scale-5 font-semibold text-[var(--heading-primary)]">
           {group.name}

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { TopBar } from "../../_components/TopBar";
 import { navItems } from "../../_lib/constants";
 import { listAteneoGroups, type AteneoGroup, type AteneoTabKey } from "@/lib/api/ateneo";
+import { AteneoGroupIcon } from "./AteneoGroupIcon";
 import { AteneoGroupMeta, useGroupMetaLabel } from "./AteneoLocalizedLabels";
 
 function resolveTab(searchTab: string | null): AteneoTabKey {
@@ -15,47 +16,6 @@ function resolveTab(searchTab: string | null): AteneoTabKey {
   }
 
   return "mine";
-}
-
-function GroupIcon({ icon }: { icon: AteneoGroup["icon"] }) {
-  const common = "h-6 w-6";
-
-  if (icon === "cafe") {
-    return (
-      <svg viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M4 7h11v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7Z" />
-        <path d="M15 9h2.5a2 2 0 0 1 0 4H15" />
-        <path d="M7 4.6v1.8M10 4.6v1.8" />
-      </svg>
-    );
-  }
-
-  if (icon === "gift") {
-    return (
-      <svg viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <rect x="4" y="7" width="16" height="13" rx="2" />
-        <path d="M12 7v13M4 11h16" />
-      </svg>
-    );
-  }
-
-  if (icon === "community") {
-    return (
-      <svg viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="8.5" cy="9" r="2.2" />
-        <circle cx="15.5" cy="10.5" r="2.2" />
-        <path d="M4.5 18.5a4 4 0 0 1 8 0" />
-        <path d="M11.5 18.5a4 4 0 0 1 8 0" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-      <path d="m4 9 8-4 8 4-8 4-8-4Z" />
-      <path d="M6.8 12.8 12 15.4l5.2-2.6" />
-    </svg>
-  );
 }
 
 function GroupCard({
@@ -91,7 +51,7 @@ function GroupCard({
     >
       <div className="flex items-start gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--brand-500)]">
-          <GroupIcon icon={group.icon} />
+          <AteneoGroupIcon icon={group.icon} />
         </div>
 
         <div className="min-w-0 flex-1">

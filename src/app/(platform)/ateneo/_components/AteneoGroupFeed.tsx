@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/ateneo";
 import { AteneoGroupHeaderActions } from "./AteneoGroupHeaderActions";
 import { AteneoTopicCard, type AteneoTopicCardTopic } from "./AteneoTopicCard";
+import { AteneoGroupHeaderIcon } from "./AteneoGroupIcon";
 import { AteneoGroupMeta } from "./AteneoLocalizedLabels";
 
 export type AteneoGroupTopic = AteneoTopicCardTopic & {
@@ -28,19 +29,6 @@ type AteneoGroupFeedProps = {
 // Same "selected" treatment as the active group item in the left rail (AteneoExploreGroups).
 const GROUP_HEADER_CLASS_NAME =
   "rounded-2xl border border-[var(--brand-500)] bg-[color:color-mix(in_srgb,var(--brand-100)_42%,var(--surface))] p-5 sm:p-6";
-
-function GroupHeaderIcon() {
-  return (
-    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--brand-500)]">
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="8.5" cy="9" r="2.2" />
-        <circle cx="15.5" cy="10.5" r="2.2" />
-        <path d="M4.5 18.5a4 4 0 0 1 8 0" />
-        <path d="M11.5 18.5a4 4 0 0 1 8 0" />
-      </svg>
-    </div>
-  );
-}
 
 function mapTopic(topic: AteneoTopic): AteneoGroupTopic {
   const authorName = [topic.author.firstName, topic.author.lastName].filter(Boolean).join(" ").trim();
@@ -194,7 +182,7 @@ export function AteneoGroupFeed({ groupId }: AteneoGroupFeedProps) {
       <>
       <section className={GROUP_HEADER_CLASS_NAME}>
         <div className="flex min-w-0 items-start gap-3">
-          <GroupHeaderIcon />
+          <AteneoGroupHeaderIcon icon={group.icon} />
           <div>
             <h1 className="font-display text-scale-5 font-semibold text-[var(--heading-primary)]">
               {group.name}
@@ -255,7 +243,7 @@ export function AteneoGroupFeed({ groupId }: AteneoGroupFeedProps) {
       <section className={GROUP_HEADER_CLASS_NAME}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
-            <GroupHeaderIcon />
+            <AteneoGroupHeaderIcon icon={group.icon} />
             <div>
               <h1 className="font-display text-scale-5 font-semibold text-[var(--heading-primary)]">
                 {group.name}
