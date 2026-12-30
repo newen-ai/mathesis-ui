@@ -14,6 +14,7 @@ import { useRedirectIfAuthenticated } from "@/lib/auth/useRedirectIfAuthenticate
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { BrandCornerLogo } from "@/components/ui/BrandCornerLogo";
 import { normalizeEmailInput } from "@/lib/utils/email";
+import { isConfirmPasswordMismatch, passwordsMatch } from "@/lib/utils/password";
 import { HOME_PATH } from "@/lib/routes";
 import { toast } from "sonner";
 
@@ -75,6 +76,13 @@ export default function RegistroPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
+
+  // Leaving either password field checks the pair; the mismatch always goes under "repeat".
+  const onPasswordPairBlur = () => {
+    if (isConfirmPasswordMismatch(password, confirmPassword)) {
+      setErrors((current) => ({ ...current, confirmPassword: t("register.errors.passwordMismatch") }));
+    }
+  };
 
   const { isChecking: isCheckingSession, isAuthenticated } = useRedirectIfAuthenticated(HOME_PATH);
 
@@ -501,7 +509,11 @@ export default function RegistroPage() {
                         if (errors.password) {
                           setErrors((current) => ({ ...current, password: getPasswordPolicyMessage(value) ?? undefined }));
                         }
+                        if (passwordsMatch(value, confirmPassword)) {
+                          setErrors((current) => ({ ...current, confirmPassword: undefined }));
+                        }
                       }}
+                      onBlur={onPasswordPairBlur}
                       aria-invalid={Boolean(errors.password)}
                       aria-describedby={errors.password ? "password-error" : undefined}
                       className="w-full rounded-lg border-[1.5px] border-[#E8E5E0] bg-white px-3.5 py-2 text-sm text-[#1A1A1A] outline-none transition focus:border-[#C9A84C]"
@@ -525,7 +537,11 @@ export default function RegistroPage() {
                       autoComplete="new-password"
                       placeholder={t("register.passwordPlaceholder")}
                       value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      onChange={(event) => {
+                        setConfirmPassword(event.target.value);
+                        setErrors((current) => ({ ...current, confirmPassword: undefined }));
+                      }}
+                      onBlur={onPasswordPairBlur}
                       aria-invalid={Boolean(errors.confirmPassword)}
                       className="w-full rounded-lg border-[1.5px] border-[#E8E5E0] bg-white px-3.5 py-2 text-sm text-[#1A1A1A] outline-none transition focus:border-[#C9A84C]"
                     />
