@@ -9,6 +9,7 @@ import { UserProfileLink } from "@/components/ui/UserProfileLink";
 import { LinkifiedText } from "@/components/ui/LinkifiedText";
 import { LinkPreviewList } from "@/components/ui/LinkPreviewList";
 import { PdfAttachmentCard } from "@/components/ui/PdfAttachmentCard";
+import { AteneoGroupIcon } from "./AteneoGroupIcon";
 import { AteneoImageCarouselModal } from "./AteneoImageCarouselModal";
 import { AteneoImageMosaic } from "./AteneoImageMosaic";
 import { getSessionUserId } from "@/lib/api/auth";
@@ -781,10 +782,7 @@ export function AteneoTopicDiscussion({ groupId, topicId }: AteneoTopicDiscussio
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--brand-500)]">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                <path d="M4 18.5c1.5-2.3 4.1-3.5 7-3.5s5.5 1.2 7 3.5" />
-                <circle cx="12" cy="8" r="3.4" />
-              </svg>
+              <AteneoGroupIcon icon={group.icon} className="h-5 w-5" />
             </div>
 
             <div className="min-w-0">

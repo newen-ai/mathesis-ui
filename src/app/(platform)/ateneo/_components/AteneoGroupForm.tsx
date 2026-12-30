@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { toast } from "sonner";
 import { firstInvalidGroupField, mapBackendGroupIssues, validateGroup, type GroupErrors } from "../_lib/group-validation";
+import { AteneoGroupIcon } from "./AteneoGroupIcon";
 import { ateneoBadgeOptions, ateneoIconOptions, ateneoLanguageOptions, ateneoPermissionOptions, type AteneoPermissionMode } from "../_lib/mock-data";
 
 export type GroupFormValues = {
@@ -37,98 +38,6 @@ type AteneoGroupFormProps = {
 const NAME_LIMIT = 40;
 const DESCRIPTION_LIMIT = 300;
 const RULES_LIMIT = 500;
-
-function iconPreview(iconId: string) {
-  if (iconId === "cafe") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M4 7h11v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7Z" />
-        <path d="M15 9h2.5a2 2 0 0 1 0 4H15" />
-        <path d="M7 4.6v1.8M10 4.6v1.8" />
-      </svg>
-    );
-  }
-
-  if (iconId === "community" || iconId === "team") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="8.5" cy="9" r="2.2" />
-        <circle cx="15.5" cy="10.5" r="2.2" />
-        <path d="M4.5 18.5a4 4 0 0 1 8 0" />
-        <path d="M11.5 18.5a4 4 0 0 1 8 0" />
-      </svg>
-    );
-  }
-
-  if (iconId === "gift") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <rect x="4" y="7" width="16" height="13" rx="2" />
-        <path d="M12 7v13M4 11h16" />
-      </svg>
-    );
-  }
-
-  if (iconId === "building") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M4.5 20V6.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V20" />
-        <path d="M14.5 20h5V11.5a1 1 0 0 0-1-1h-4" />
-      </svg>
-    );
-  }
-
-  if (iconId === "home") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M4.8 10.8 12 5l7.2 5.8V20H4.8V10.8Z" />
-        <path d="M9.5 20v-5h5v5" />
-      </svg>
-    );
-  }
-
-  if (iconId === "medal") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="12" cy="8.5" r="3.5" />
-        <path d="M9 12.5 7.8 20 12 17.5 16.2 20 15 12.5" />
-      </svg>
-    );
-  }
-
-  if (iconId === "target") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="12" cy="12" r="7" />
-        <circle cx="12" cy="12" r="3.5" />
-        <circle cx="12" cy="12" r="1.2" />
-      </svg>
-    );
-  }
-
-  if (iconId === "puzzle") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M9 4h4a2 2 0 1 1 4 0h3v5a2 2 0 1 1 0 4v5h-5a2 2 0 1 1-4 0H6v-5a2 2 0 1 1 0-4V4h3a2 2 0 1 1 0 4" />
-      </svg>
-    );
-  }
-
-  if (iconId === "spark") {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <path d="M12 3.5v3M12 17.5v3M4.5 12h3M16.5 12h3M6.9 6.9l2.1 2.1M15 15l2.1 2.1M17.1 6.9 15 9M9 15l-2.1 2.1" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-      <path d="m4 9 8-4 8 4-8 4-8-4Z" />
-      <path d="M6.8 12.8 12 15.4l5.2-2.6" />
-    </svg>
-  );
-}
 
 function FieldFooter({ id, error, counter }: { id: string; error?: string; counter: string }) {
   return (
@@ -284,7 +193,7 @@ export function AteneoGroupForm({
               >
                 <span className="flex items-center gap-3">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--brand-500)]">
-                    {iconPreview(form.iconId)}
+                    <AteneoGroupIcon icon={form.iconId} />
                   </span>
                   <span className="text-scale-3 font-semibold text-[var(--heading-primary)]">Elegir ícono... ({selectedIconLabel})</span>
                 </span>
@@ -310,7 +219,7 @@ export function AteneoGroupForm({
                           }`}
                           title={icon.label}
                         >
-                          {iconPreview(icon.id)}
+                          <AteneoGroupIcon icon={icon.id} />
                         </button>
                       );
                     })}

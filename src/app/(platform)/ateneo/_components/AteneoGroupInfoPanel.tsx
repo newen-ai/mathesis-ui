@@ -3,24 +3,12 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getAteneoGroup, joinAteneoGroup, type AteneoGroup } from "@/lib/api/ateneo";
+import { AteneoGroupHeaderIcon } from "./AteneoGroupIcon";
 import { AteneoGroupMeta } from "./AteneoLocalizedLabels";
 
 type AteneoGroupInfoPanelProps = {
   groupId: string;
 };
-
-function GroupHeaderIcon() {
-  return (
-    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--brand-500)]">
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-        <circle cx="8.5" cy="9" r="2.2" />
-        <circle cx="15.5" cy="10.5" r="2.2" />
-        <path d="M4.5 18.5a4 4 0 0 1 8 0" />
-        <path d="M11.5 18.5a4 4 0 0 1 8 0" />
-      </svg>
-    </div>
-  );
-}
 
 export function AteneoGroupInfoPanel({ groupId }: AteneoGroupInfoPanelProps) {
   const [group, setGroup] = useState<AteneoGroup | null>(null);
@@ -91,7 +79,7 @@ export function AteneoGroupInfoPanel({ groupId }: AteneoGroupInfoPanelProps) {
   return (
     <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
       <div className="flex min-w-0 items-start gap-3">
-        <GroupHeaderIcon />
+        <AteneoGroupHeaderIcon icon={group.icon} />
         <div>
           <h1 className="font-display text-scale-5 font-semibold text-[var(--heading-primary)]">
             {group.name}

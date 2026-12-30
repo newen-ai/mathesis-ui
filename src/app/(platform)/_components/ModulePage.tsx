@@ -8,6 +8,7 @@ type ModulePageProps = {
   subtitle: string;
   hideHeader?: boolean;
   lockDesktopScroll?: boolean;
+  fullWidth?: boolean;
   children: ReactNode;
 };
 
@@ -16,14 +17,20 @@ export function ModulePage({
   subtitle,
   hideHeader = false,
   lockDesktopScroll = false,
+  fullWidth = false,
   children,
 }: ModulePageProps) {
   const rootClassName = lockDesktopScroll
     ? "sophium-shell min-h-screen md:flex md:h-dvh md:min-h-dvh md:flex-col md:overflow-hidden"
     : "sophium-shell min-h-screen";
-  const mainClassName = lockDesktopScroll
-    ? "mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden"
+  // fullWidth keeps the mobile padding but, from md up, drops the centered column and its padding so the
+  // content runs edge to edge under the top bar (chat-style screens).
+  const layoutClassName = fullWidth
+    ? "w-full px-4 py-6 sm:px-6 md:p-0"
     : "mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8";
+  const mainClassName = lockDesktopScroll
+    ? `${layoutClassName} md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden`
+    : layoutClassName;
   const sectionClassName = `${hideHeader ? "mt-0" : "mt-4"} space-y-4${
     lockDesktopScroll ? " md:flex md:flex-1 md:min-h-0 md:flex-col md:overflow-hidden" : ""
   }`;
