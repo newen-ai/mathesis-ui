@@ -102,6 +102,19 @@ describe("ProfileView own header images", () => {
     expect(inputClicks[0]).not.toBe(inputClicks[1]);
   });
 
+  it("shows the actions on the image itself, not apart from it", async () => {
+    const user = userEvent.setup();
+    render(<ProfileView />);
+    await user.click(screen.getByRole("button", { name: "Ver foto de perfil" }));
+
+    const image = screen.getByRole("img", { name: "Tu foto de perfil" });
+    const toolbar = screen.getByRole("toolbar", { name: "Acciones de la imagen" });
+    expect(toolbar.parentElement).toBe(image.parentElement);
+    expect(toolbar.parentElement).not.toBe(screen.getByRole("dialog"));
+    expect(toolbar.contains(screen.getByRole("button", { name: "Cambiar imagen de perfil" }))).toBe(true);
+    expect(toolbar.contains(screen.getByRole("button", { name: "Cerrar vista de imagen" }))).toBe(true);
+  });
+
   it("closes with the X button, without a visible 'Cerrar' text", async () => {
     const user = userEvent.setup();
     render(<ProfileView />);
