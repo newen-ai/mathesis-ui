@@ -82,43 +82,50 @@ export function ProfileImageViewer({ kind, imageUrl, disabled = false, onChangeI
       role="dialog"
       aria-modal="true"
       aria-label={imageLabel}
-      className={`fixed inset-0 ${MODAL_LAYER_CLASS} flex items-center justify-center bg-black/85 px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-16`}
+      className={`fixed inset-0 ${MODAL_LAYER_CLASS} flex items-center justify-center bg-black/85 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))]`}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="absolute right-3 top-3 flex items-center gap-2 sm:right-5 sm:top-5">
-        <ViewerIconButton
-          label={t(kind === "avatar" ? "profileView.aria.changeProfileImage" : "profileView.aria.changeBannerImage")}
-          hint={t("profileView.imageViewer.changeHint")}
-          disabled={disabled}
-          onClick={onChangeImage}
-          icon={
-            <svg {...ICON_PROPS}>
-              <path d="M4 7h3l2-2h6l2 2h3v12H4z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
-          }
+      {/* The actions sit on the image's own corner, not the screen's, so they read as part of the photo. */}
+      <div className="relative inline-block max-w-full">
+        {/* eslint-disable-next-line @next/next/no-img-element -- stored URL or data URL shown as-is; next/image would need remote host config */}
+        <img
+          src={imageUrl}
+          alt={imageLabel}
+          className="block max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-full rounded-xl object-contain shadow-2xl"
         />
-        <ViewerIconButton
-          label={t("profileView.imageViewer.close")}
-          onClick={onClose}
-          icon={
-            <svg {...ICON_PROPS}>
-              <path d="M6 6l12 12" />
-              <path d="M18 6 6 18" />
-            </svg>
-          }
-        />
+        <div
+          role="toolbar"
+          aria-label={t("profileView.imageViewer.actions")}
+          className="absolute right-2 top-2 flex items-center gap-2 sm:right-3 sm:top-3"
+        >
+          <ViewerIconButton
+            label={t(kind === "avatar" ? "profileView.aria.changeProfileImage" : "profileView.aria.changeBannerImage")}
+            hint={t("profileView.imageViewer.changeHint")}
+            disabled={disabled}
+            onClick={onChangeImage}
+            icon={
+              <svg {...ICON_PROPS}>
+                <path d="M4 7h3l2-2h6l2 2h3v12H4z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            }
+          />
+          <ViewerIconButton
+            label={t("profileView.imageViewer.close")}
+            onClick={onClose}
+            icon={
+              <svg {...ICON_PROPS}>
+                <path d="M6 6l12 12" />
+                <path d="M18 6 6 18" />
+              </svg>
+            }
+          />
+        </div>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- stored URL or data URL shown as-is; next/image would need remote host config */}
-      <img
-        src={imageUrl}
-        alt={imageLabel}
-        className="max-h-full max-w-full rounded-xl object-contain shadow-2xl"
-      />
     </div>,
     document.body
   );

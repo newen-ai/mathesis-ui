@@ -18,6 +18,7 @@
     "tagline": "La palabra del día",
     "puzzleLabel": "#{{number}} · {{date}}",
     "archiveBadge": "Día anterior",
+    "themeLabel": "Temática",
     "backToToday": "Ir al desafío de hoy",
     "loading": "Cargando el desafío…",
     "actions": {

@@ -15,6 +15,8 @@ export type VerbumPuzzleState = {
     length: number;
     maxAttempts: number;
     isToday: boolean;
+    // Short topic hint. Optional: older backends do not send it, and words without one send null.
+    theme?: string | null;
   };
   play: {
     status: VerbumPlayStatus;
