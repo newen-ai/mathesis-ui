@@ -8,10 +8,10 @@ import {
   desktopAgoraMenuItems,
   desktopNexumMenuItems,
   desktopTopMenuItems,
-  formatBadgeCount,
   type DesktopDropdownKey,
   type DesktopTopbarItem,
 } from "./topbar.shared";
+import { ICON_CORNER_BADGE_CLASS, UnreadBadge } from "./UnreadBadge";
 
 type TopBarDesktopProps = {
   desktopNavRef: RefObject<HTMLElement | null>;
@@ -131,11 +131,7 @@ export function TopBarDesktop({
             <Link key={item.id} href={item.href} className={`sophium-nav-item ${active ? "is-active" : ""}`}>
               <span className="relative sophium-nav-icon" aria-hidden="true">
                 <DesktopTopbarIcon name={item.icon} />
-                {badgeCount > 0 ? (
-                  <span className="absolute -right-2 -top-2 min-w-[1.1rem] rounded-full bg-[var(--danger-500)] px-1.5 py-[0.12rem] text-center text-[0.62rem] font-bold leading-none text-white">
-                    {formatBadgeCount(badgeCount)}
-                  </span>
-                ) : null}
+                <UnreadBadge count={badgeCount} className={ICON_CORNER_BADGE_CLASS} />
               </span>
               <span>{item.labelKey ? t(item.labelKey, { defaultValue: item.label }) : item.label}</span>
             </Link>

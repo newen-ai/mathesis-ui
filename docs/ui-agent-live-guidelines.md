@@ -96,6 +96,7 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - In perfil header, render zero or more badge chips below the display name from backend-provided active badges.
 - Perfil editing split (2026-11-14): the `Acerca de` card edit mode shows only the about textarea; profile base data (name, surname, birth date, nationality, headline, current company, location) is edited from an `Editar perfil` header button (own profile) that opens a modal. Edit drafts must be seeded from the latest loaded profile when editing opens, never at component mount.
 - Perfil edit overlays (2026-11-14): all perfil section edits use `ProfileEditModal` (portal, z above mobile footer, bottom sheet on mobile). Cards stay read-only. Long content collapses with `ProfileCollapsibleText` (toggle only on real overflow) and `ProfileShowAllToggle` for long lists (3 items for experience/education, 12 chips for interests).
+- Perfil header images (2026-12-28): on the own profile, tapping the avatar or banner that already has an image opens `ProfileImageViewer` (portal, `MODAL_LAYER_CLASS`, dark backdrop, whole image with `object-contain`); without an image it opens the file picker directly. Viewer actions are icon-only top-right: camera (`Cambiar`, hover hint) goes to the existing crop editor, and an `X` with only an `aria-label` closes it (also Escape and tapping outside). No delete action until the backend accepts clearing the image.
 - Badge chip label must be generated from slug: split by underscore, replace underscores with spaces, and capitalize first letter of each word.
 - Badge chips must include the integral sign prefix `∫` before the formatted badge label, except `Mensa Argentina`, which uses the shared logo asset with the same visual size as the previous prefix glyph.
 
@@ -105,6 +106,7 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - Base size (2026-11-14): root `html` font-size is `16px` (was `14px`, then `15px`). To resize the whole UI proportionally, change only this root value; do not bump individual type-scale tokens. Never use px font sizes (`text-[Npx]`, `font-size: Npx`) outside this root rule; use rem so everything follows the base.
 - Spanish copy (2026-11-23): all Spanish UI text uses full accents and ñ, opening `¿`/`¡`, and Rioplatense voseo, matching the rest of the app ("tenés", "querés", "Seleccioná", "Escribí", "Intentá"), never tuteo ("tienes", "Selecciona"). Use `←`/`→` instead of `<-`/`->` in visible labels.
 - Font sizes (2026-11-23): every page title (`h1`) inside the platform uses `text-scale-5` and every section/card title uses `text-scale-4`, including account pages and perfil. Larger one-off sizes are allowed only in hero/brand panels (auth left panels, bienvenida, digital credential card). Readable text never goes below `text-scale-1` (0.78rem). Perfil follows the global scale too: item title `text-scale-3`, meta/description/toggles `text-scale-2`, chips/pills `text-scale-1`, about body `text-scale-3`. Sub-0.78rem sizes are only for counters/badges inside fixed-size shapes.
+- Unread badges (2026-12-23): every unread counter (top bar Mensajes/Notificaciones, mobile bell, mobile footer Mensajes) uses `UnreadBadge` from `(platform)/_components/UnreadBadge.tsx`: fixed height, number centered with flex, pill for 2+ digits, `99+` cap, hidden at 0, `--danger-500` with `--on-danger` text (readable in dark mode). Place it with `ICON_CORNER_BADGE_CLASS` on a `relative` icon wrapper so wider pills grow outward instead of covering the icon. The unread messages count comes from `useUnreadMessagesCount` (one shared 30 s poll); never poll chats again in a component.
 - Font families (2026-11-23): only two. Titles/display text use `font-display` (Spectral); everything else inherits Sora from `body`. Never use ad-hoc families (`font-[family-name:Georgia]`, `Arial`, `var(--font-spectral)` inline). Spectral loads 400/500/600/700 + italic.
 - For page composition by default: helper/meta/chips use `text-scale-1`; action labels and compact buttons use `text-scale-2`; body copy uses `text-scale-3`; section headings use `text-scale-4`; page titles use `text-scale-5`.
 
@@ -210,6 +212,11 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - The floating bug report button should be draggable, but only snap to the four allowed corners: top-left, top-right, bottom-left, and bottom-right.
 - When frontend code needs to translate backend or service error messages, do not hardcode ad-hoc message maps inside components; route them through `src/lib/i18n/*` helpers and locale JSON so future agents extend the same translation path.
 - Follow-up direction (2026-09-13): when `NEXT_PUBLIC_ENABLE_BUG_REPORTS=true`, show the bug report trigger across app screens; keep bottom-right as the default placement on all routes, and use top-right only on mobile `/mensajes`.
+- Follow-up direction (2026-12-27): on mobile `/ateneo/groups` (exact route, not a group page) the bug report button is pinned bottom-left and not draggable, because the bottom-right corner belongs to the floating `+` (create group). Add new per-route pins to `MOBILE_PINNED_CORNERS` in `src/lib/utils/bug-report.ts`, never by overlapping another floating action.
+- Floating action buttons on mobile sit fully above the navbar: `bottom: calc(4.4rem + env(safe-area-inset-bottom) + 1rem)`, size `h-14 w-14`, `z-[130]` (above the navbar `z-[120]`, below the bug report button `z-[140]`). A FAB must lead to a real destination; never ship a `Coming soon` placeholder when the target already exists.
+- Modal layer (2026-12-28): modals and bottom sheets render in a portal on `document.body` and use `MODAL_LAYER_CLASS` from `src/lib/theme/layers.ts` (`z-[130]`, above the mobile footer's `MOBILE_FOOTER_LAYER_CLASS` `z-[120]`); on mobile the sheet's bottom padding adds `env(safe-area-inset-bottom)`. Do not hardcode new modal z-index numbers; reuse the constant (`ProfileEditModal`, `VerbumDialog`).
+- Result dialogs are centered (2026-12-28): short result/celebration dialogs (Verbum "¡Lo lograste!") are a centered modal at every width, not a bottom sheet (`VerbumDialog variant="centered"`), with `env(safe-area-inset-bottom)` in the overlay padding. Help, stats and calendar stay bottom sheets on mobile.
+- Verbum theme hint (2026-12-29): "Temática: X" sits centered between the header and the board, visible from the first try, in `text-scale-2` with `--text-secondary` for the label and `--heading-primary` semibold for the theme (`VerbumTheme`). When the word has no theme nothing is rendered (no empty line).
 
 ## Current Active UI Directions (2026-09-05 Mobile Signed-In Footer)
 - Redesign and standardize the mobile footer for all signed-in routes under `(platform)` with one shared implementation.
@@ -228,6 +235,16 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 ## Current Active UI Directions (2026-09-10 Ateneo Overflow Menu)
 - In Ateneo topic overflow menus, `Denunciar publicación` must always use danger red styling for both icon and text.
 - Overflow menus should close when clicking outside the menu/trigger area.
+
+## Current Active UI Directions (2026-12-25 Module Page Header)
+- The module hero card (`ModulePage`: title + subtitle) uses only theme tokens: title `sophium-heading-primary`, subtitle `text-scale-2 text-[var(--text-secondary)]`. No fixed `slate-*` or `text-white` colors.
+- Pages must not override the subtitle color (the `subtitleClassName` prop was removed); every module shares the same header styling in light and dark.
+- On mobile the card is compact (`px-4 py-3`); from `sm` up it keeps `p-6`.
+
+## Current Active UI Directions (2026-12-27 Topbar Search on Mobile)
+- Below `md` the topbar logo is only the Sophium ∫ symbol (`BrandSymbol name="sophium"`, `h-9`); from `md` up it keeps the horizontal lockup. This leaves the search box room on phones.
+- The profile search lives in `TopBarSearch`. On mobile its results panel is `fixed`, spans the screen width (`inset-x-3`), starts under the topbar and is capped at `calc(100dvh - 4rem - top safe area - 0.4rem - 4.4rem - bottom safe area - 0.5rem)` with `overflow-y-auto`, so it scrolls above the bottom navbar. From `md` up it stays under the input with `max-h-[min(70vh,32rem)]`.
+- Result names use `text-scale-3` and `line-clamp-2` (never `truncate`): full names must be readable.
 
 ## Current Active UI Directions (2026-09-13 Mensajes Mobile Header Typography)
 - In `/mensajes` mobile conversation detail mode, reduce the fixed header text scale.
@@ -282,7 +299,7 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 - Replace visible `Nuevo mensaje` entry/heading copy with `Nueva conversación`.
 
 ## Current Active UI Directions (2026-09-12 Mensajes Detail Layout)
-- In `/mensajes` conversation-detail mode, hide the module hero/title block (`Mensajes` + subtitle) so chat content starts higher on screen.
+- `/mensajes` has **no** module hero/title block (`Mensajes` + subtitle) at all, on mobile and desktop, with or without a conversation open: the chat starts higher and the layout never jumps when opening, switching or closing a conversation or opening `Nueva conversación` (owner decision, 2026-12-27; replaces the 2026-12-19 "mobile only" rule).
 - Keep the composer bar pinned at the bottom of the viewport area and, on mobile, offset it to remain visible above the fixed mobile navbar.
 - For app-like messaging behavior (WhatsApp/Telegram style), the composer must sit flush at the bottom of the chat area without extra artificial gap below it.
 - Prefer a fixed mobile composer bar positioned directly above the platform mobile navbar, with conversation area spacing so content is not covered.
@@ -335,6 +352,7 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 
 ## Layout, hints and lists (2026-11-17)
 - There is no global footer. Fixed bottom UI on mobile (navbar, chat composer, sheets) anchors to `bottom: 0` + safe area; content padding under the navbar is `calc(4.3rem + env(safe-area-inset-bottom))`. Do not reintroduce the old 1.9rem / 2.5rem / 2.75rem footer offsets.
+- The root layout exports `viewport` with `viewportFit: "cover"` (2026-12-27): without it `env(safe-area-inset-*)` is always 0 and Android edge-to-edge Chrome shows the page through the gesture bar. Every new fixed/sticky element at a screen edge (bottom bars, FABs, bottom sheets, drawers) must add the matching `env(safe-area-inset-*)` to its offset or padding. The body already pads left/right insets; the top bar pads top/left/right.
 - Icon-only buttons get a short hover/focus hint (1-2 words) under them, with the longer label kept as `aria-label`. Pattern: `group relative` on the button, hint span `pointer-events-none absolute top-full mt-2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100` with surface/line tokens.
 - Lists that can grow (members, etc.) load in pages with a `Ver más` button, using the backend `limit`/`cursor`/`nextCursor` contract; show "Mostrando X de N" while more remain.
 - Admin-only sections next to a regular list go in tabs on the same page (for example Ateneo members: `Miembros` / `Moderación` with a pending-count badge), not below the list.
@@ -349,3 +367,14 @@ Purpose: Define persistent frontend UI direction rules that every agent must rea
 
 ## Current Active UI Directions (2026-11-27 Beta Sign-up Screen)
 - `/whitelist-access` matches `whitelist/Sophium_Beta_Mail_confirmado_escritorio_v1_20261126.png`: navy page (`--navy-900`), centered gold symbol + "Sophium" in Georgia, cream card (`--surface-2`, ~45rem wide, 1.25rem radius), green eyebrow with dot (`--success-500`), Georgia regular heading, full-width navy button with gold text (`--brand-300`) for the Google Form, gold-bordered "Importante" box (`--brand-50` / `--brand-500`), numbered steps in navy circles with gold numbers, divider + contact email + underlined `Cerrar sesión`.
+
+## Current Active UI Directions (2026-12-23 Ateneo Topic Cards on Mobile)
+- `AteneoTopicCard` (feed, group topic list, suggested-group topics): below `sm`, the avatar sits in a header row with group, author and time, and title, text, link previews, media and actions span the full card width (no empty column under the avatar). From `sm` up, keep the avatar | content columns.
+- (2026-12-28) Below `sm`, the topic card itself spans the whole screen width: it bleeds over the page and middle-column side padding, with square corners and only top/bottom borders; the card keeps its own inner padding so text never touches the screen edge. From `sm` up it stays a rounded, bordered card.
+
+## Current Active UI Directions (2026-12-28 Profile Photo and Banner Crop Editors)
+- The "Ajustar foto de perfil" and "Ajustar imagen de banner" editors behave like a standard cropper: at the minimum zoom the image covers the whole frame ("cover"), dragging stops at the image edges and zooming out (wheel or pinch) keeps the frame covered, so no empty area is ever shown or saved. The geometry lives in `src/lib/utils/image-crop.ts` and the shared frame in `ImageCropFrame`; the saved image uses the same geometry as the preview.
+- Both editors include a "Cambiar imagen" button (between save and cancel) that opens the file picker and restarts zoom and position.
+- Both editors show a zoom slider under the frame (`CropZoomSlider`). At the minimum zoom the image fits one side of the frame exactly, so it only moves along the other axis; zooming in frees the other one (the tips say so).
+- The editor dialogs use theme tokens like the other dialogs (`--surface`, `--line`, `--heading-primary`), never `bg-white` or navy text, so they follow dark mode.
+- The profile banner has a `--surface-muted` background under the image, so it never shows a white area in dark mode while the image loads.

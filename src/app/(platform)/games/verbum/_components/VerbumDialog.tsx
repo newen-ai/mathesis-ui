@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { MODAL_LAYER_CLASS } from "@/lib/theme/layers";
 
 type VerbumDialogProps = {
   title: string;
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
+  // "sheet": bottom sheet on mobile. "centered": centered modal at every width (result dialogs).
+  variant?: "sheet" | "centered";
 };
 
-// Centered modal with overlay. Escape or a click on the overlay closes it.
-export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDialogProps) {
+// Bottom sheet on mobile (or centered, see `variant`), centered modal from sm up. Rendered in a
+// portal on the modal layer so it covers the mobile footer. Escape or a click on the overlay closes it.
+export function VerbumDialog({ title, closeLabel, onClose, children, variant = "sheet" }: VerbumDialogProps) {
+  const centered = variant === "centered";
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -22,16 +28,20 @@ export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDia
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--accent-overlay)] p-0 sm:items-center sm:p-4"
+      className={`fixed inset-0 ${MODAL_LAYER_CLASS} flex justify-center bg-[var(--accent-overlay)] sm:items-center sm:p-4 ${
+        centered ? "items-center p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" : "items-end p-0"
+      }`}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl sm:max-w-md sm:rounded-3xl sm:p-6"
+        className={`max-h-[88dvh] w-full overflow-y-auto border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl sm:max-w-md sm:rounded-3xl sm:p-6 ${
+          centered ? "max-w-md rounded-3xl" : "rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+        }`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -50,6 +60,7 @@ export function VerbumDialog({ title, closeLabel, onClose, children }: VerbumDia
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

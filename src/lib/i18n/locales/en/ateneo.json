@@ -23,8 +23,7 @@
     "join": "Join",
     "loading": "Loading groups...",
     "empty": "No groups match your search.",
-    "floatingCreateAria": "Create group",
-    "comingSoon": "Coming soon"
+    "floatingCreateAria": "Create group"
   },
   "headerActions": {
     "groupInfo": "View group info",

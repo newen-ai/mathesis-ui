@@ -76,30 +76,42 @@
       "changeBannerImage": "Change banner image",
       "profilePhotoOf": "Profile photo of {{name}}",
       "changeProfileImage": "Change profile image",
+      "viewBannerImage": "View banner image",
+      "viewProfileImage": "View profile photo",
       "moreOptions": "More options",
       "bannerPreview": "Banner preview",
-      "profilePreview": "Profile preview"
+      "profilePreview": "Profile preview",
+      "zoom": "Zoom"
     },
     "actions": {
       "editProfile": "Edit profile",
       "changeBanner": "Change banner",
+      "viewBanner": "View banner",
       "viewAsMember": "View as member",
       "backToEditMode": "Back to edit mode",
       "blocking": "Blocking...",
       "block": "Block",
       "report": "Report",
       "saveBanner": "Save banner",
-      "saveImage": "Save image"
+      "saveImage": "Save image",
+      "changeImage": "Change image"
+    },
+    "imageViewer": {
+      "avatarAlt": "Your profile photo",
+      "bannerAlt": "Your banner image",
+      "changeHint": "Change",
+      "actions": "Image actions",
+      "close": "Close image view"
     },
     "bannerEditor": {
       "title": "Adjust banner image",
       "description": "Drag to move and use your mouse wheel to zoom in or out. This view shows what will be visible in your header.",
-      "tip": "Tip: move the banner to align the most important area. The rest will be out of the visible area."
+      "tip": "Tip: the image always fills the banner. To move it along a side it already fills, zoom in with the slider and then drag."
     },
     "avatarEditor": {
       "title": "Adjust profile photo",
       "description": "Move and adjust the image to preview exactly what will appear in the circle.",
-      "tip": "Drag the image with the mouse to position it. Use the mouse wheel to zoom in or out."
+      "tip": "Drag the image to position it. Zoom in with the slider, the mouse wheel or a pinch; that also lets you move it sideways."
     },
     "blockModal": {
       "title": "Block user",
