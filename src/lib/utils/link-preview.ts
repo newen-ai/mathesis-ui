@@ -1,3 +1,5 @@
+import { isLinkPreviewSupported } from "./link-preview-hosts";
+
 const URL_CANDIDATE_REGEX = /(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+)/gi;
 
 const TRAILING_PUNCTUATION = /[.,!?;:)}\]]+$/;
@@ -117,6 +119,11 @@ export function buildLinkifiedSegments(text: string): LinkifiedSegment[] {
 }
 
 export async function fetchLinkPreview(url: string, signal?: AbortSignal): Promise<LinkPreviewData | null> {
+  // Other links have no card: don't even ask the server (it would answer 400).
+  if (!isLinkPreviewSupported(url)) {
+    return null;
+  }
+
   try {
     const query = new URLSearchParams({ url, v: "2" });
     const response = await fetch(`/api/link-preview?${query.toString()}`, { signal, cache: "no-store" });
