@@ -879,7 +879,8 @@ export function BugReportWidget() {
           onPointerUp={handleButtonPointerUp}
           onPointerCancel={handleButtonPointerCancel}
           className={`relative z-[142] inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--brand-300)] bg-[var(--brand-500)] shadow-[0_14px_30px_color-mix(in_srgb,var(--brand-700)_30%,transparent)] transition hover:translate-y-[-1px] hover:brightness-95 ${
-            isPinned ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
+            // touch-none: without it, a finger drag is taken as a scroll and the browser fires pointercancel.
+            isPinned ? "cursor-pointer" : "cursor-grab touch-none active:cursor-grabbing"
           }`}
           aria-label={isOpen ? "Cerrar reportar bug" : "Abrir reportar bug"}
           title="Reportar bug"
