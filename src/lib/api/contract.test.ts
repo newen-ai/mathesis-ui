@@ -241,6 +241,21 @@ describe("API contract with the backend", () => {
     expect(anonymousForm.get("captchaToken")).toBe("tok");
   });
 
+  it("passes through who removed each moderated item and the reason", async () => {
+    const removedBy = { userId: "a1", firstName: "Beto", lastName: "Admin", profileImageUrl: null, initials: "BA" };
+    const topics = [{ topicId: "t1", title: "T", author: removedBy, deletedAt: "2026-11-02T12:00:00.000Z", removedBy, reason: "Spam" }];
+    const comments = [{ commentId: "c1", topicId: "t1", contentPreview: "C", author: removedBy, deletedAt: "2026-11-02T12:00:00.000Z", removedBy, reason: null }];
+    mockFetch({ status: 200, body: { success: true, message: "OK", data: { topics, comments } } });
+
+    const listed = await ateneo.listAteneoRemovedContent(G);
+    expect(listed.data.topics[0]).toMatchObject({ removedBy, reason: "Spam" });
+    expect(listed.data.comments[0]).toMatchObject({ removedBy, reason: null });
+
+    mockFetch({ status: 200, body: { success: true, message: "OK", data: { topic: {}, deletedAt: "2026-11-02T12:00:00.000Z", removedBy, reason: "Spam" } } });
+    const preview = await ateneo.getAteneoRemovedTopicPreview(G, T);
+    expect(preview.data).toMatchObject({ removedBy, reason: "Spam" });
+  });
+
   it("skips the request for too-short searches", async () => {
     const mock = mockFetch(dataEnvelope);
 

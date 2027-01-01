@@ -4,17 +4,25 @@ import { useEffect } from "react";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { LinkifiedText } from "@/components/ui/LinkifiedText";
 import { LinkPreviewList } from "@/components/ui/LinkPreviewList";
-import { type AteneoTopic } from "@/lib/api/ateneo";
+import { type AteneoRemovalInfo, type AteneoTopic } from "@/lib/api/ateneo";
 import { AteneoRelativeTime } from "./AteneoLocalizedLabels";
+import { AteneoRemovalDetails } from "./AteneoRemovalDetails";
 
-type AteneoRemovedTopicPreviewModalProps = {
+type AteneoRemovedTopicPreviewModalProps = AteneoRemovalInfo & {
   isOpen: boolean;
   topic: AteneoTopic;
   deletedAt: string;
   onClose: () => void;
 };
 
-export function AteneoRemovedTopicPreviewModal({ isOpen, topic, deletedAt, onClose }: AteneoRemovedTopicPreviewModalProps) {
+export function AteneoRemovedTopicPreviewModal({
+  isOpen,
+  topic,
+  deletedAt,
+  removedBy,
+  reason,
+  onClose
+}: AteneoRemovedTopicPreviewModalProps) {
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -50,13 +58,11 @@ export function AteneoRemovedTopicPreviewModal({ isOpen, topic, deletedAt, onClo
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-scale-4 font-semibold text-[var(--heading-primary)]">
               Publicación eliminada
             </h3>
-            <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
-              Eliminada el {new Date(deletedAt).toLocaleDateString("es-AR")}
-            </p>
+            <AteneoRemovalDetails removedBy={removedBy} reason={reason} deletedAt={deletedAt} className="mt-1" />
           </div>
 
           <button

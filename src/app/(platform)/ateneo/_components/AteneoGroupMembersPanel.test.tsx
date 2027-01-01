@@ -1,5 +1,5 @@
 import "@/lib/i18n";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AteneoGroup, AteneoGroupMember } from "@/lib/api/ateneo";
 
@@ -10,7 +10,8 @@ const api = vi.hoisted(() => ({
   getAteneoGroup: vi.fn(),
   listAteneoGroupMembers: vi.fn(),
   listAteneoGroupExpulsions: vi.fn(),
-  listAteneoRemovedContent: vi.fn()
+  listAteneoRemovedContent: vi.fn(),
+  getAteneoRemovedTopicPreview: vi.fn()
 }));
 
 vi.mock("@/lib/api/ateneo", async (importOriginal) => {
@@ -81,5 +82,50 @@ describe("AteneoGroupMembersPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Temas (1)" }));
     await waitFor(() => expect(screen.getByText("Tema borrado")).toBeTruthy());
     expect(screen.queryByText("Primera Test")).toBeNull();
+    // Older backends send neither removedBy nor reason: only the date, no "Sin motivo".
+    expect(screen.getByText(/^Retirado el /)).toBeTruthy();
+    expect(screen.queryByText("Sin motivo")).toBeNull();
+  });
+
+  it("shows who removed each topic and comment and why, also in the topic preview", async () => {
+    const admin = { userId: "a1", firstName: "Beto", lastName: "Admin", profileImageUrl: null, initials: "BA" };
+    api.getAteneoGroup.mockResolvedValue(groupResponse({ isAdmin: true, isOwner: true }));
+    api.listAteneoRemovedContent.mockResolvedValue({
+      data: {
+        topics: [
+          { topicId: "t1", title: "Tema borrado", deletedAt: "2026-11-02T12:00:00.000Z", author: { firstName: "Ana", lastName: "Test" }, removedBy: admin, reason: "Spam" }
+        ],
+        comments: [
+          { commentId: "c1", topicId: "t2", contentPreview: "Comentario borrado", deletedAt: "2026-11-03T12:00:00.000Z", author: { firstName: "Ana", lastName: "Test" }, removedBy: admin, reason: null }
+        ]
+      }
+    });
+    api.getAteneoRemovedTopicPreview.mockResolvedValue({
+      data: {
+        topic: { id: "t1", title: "Tema borrado", description: "Texto", attachments: [], createdAt: "2026-11-01T12:00:00.000Z", timeLabel: "", author: { firstName: "Ana", lastName: "Test", initials: "AT", profileImageUrl: null } },
+        deletedAt: "2026-11-02T12:00:00.000Z",
+        removedBy: admin,
+        reason: "Spam"
+      }
+    });
+    render(<AteneoGroupMembersPanel groupId="g1" />);
+
+    await screen.findByText("Primera Test");
+    fireEvent.click(screen.getByRole("tab", { name: /Moderación/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Temas (1)" }));
+    expect(screen.getByText("Publicación de Ana Test")).toBeTruthy();
+    expect(screen.getByText(/^Retirado por Beto Admin · /)).toBeTruthy();
+    expect(screen.getByText("Motivo: Spam")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Tema borrado"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/^Retirado por Beto Admin · /)).toBeTruthy();
+    expect(within(dialog).getByText("Motivo: Spam")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cerrar vista previa" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Comentarios (1)" }));
+    expect(screen.getByText("Comentario de Ana Test")).toBeTruthy();
+    expect(screen.getByText(/^Retirado por Beto Admin · /)).toBeTruthy();
+    expect(screen.getByText("Sin motivo")).toBeTruthy();
   });
 });

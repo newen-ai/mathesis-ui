@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import {
   AteneoRemovedComment,
   AteneoRemovedTopic,
-  AteneoTopic,
   getAteneoGroup,
   getAteneoRemovedTopicPreview,
   joinAteneoGroup,
@@ -19,13 +18,15 @@ import {
   restoreAteneoGroupMember,
   type AteneoGroup,
   type AteneoGroupExpulsion,
-  type AteneoGroupMember
+  type AteneoGroupMember,
+  type GetRemovedAteneoTopicPreviewData
 } from "@/lib/api/ateneo";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { UserProfileLink } from "@/components/ui/UserProfileLink";
 import { getSessionUserId } from "@/lib/api/auth";
 import { resolveDateLocale } from "@/lib/utils/relative-time";
 import { AteneoKickMemberModal } from "./AteneoKickMemberModal";
+import { AteneoRemovalDetails } from "./AteneoRemovalDetails";
 import { AteneoRemovedTopicPreviewModal } from "./AteneoRemovedTopicPreviewModal";
 import { AteneoGroupHeaderIcon } from "./AteneoGroupIcon";
 import { AteneoGroupMeta } from "./AteneoLocalizedLabels";
@@ -158,7 +159,7 @@ export function AteneoGroupMembersPanel({ groupId }: AteneoGroupMembersPanelProp
   const [isRestoringTopicId, setIsRestoringTopicId] = useState<string | null>(null);
   const [isRestoringCommentId, setIsRestoringCommentId] = useState<string | null>(null);
   const [isLoadingRemovedTopicPreviewId, setIsLoadingRemovedTopicPreviewId] = useState<string | null>(null);
-  const [removedTopicPreview, setRemovedTopicPreview] = useState<{ topic: AteneoTopic; deletedAt: string } | null>(null);
+  const [removedTopicPreview, setRemovedTopicPreview] = useState<GetRemovedAteneoTopicPreviewData | null>(null);
 
   const dateLocale = resolveDateLocale(i18n.language);
   const formatDate = useCallback((value: string) => new Date(value).toLocaleDateString(dateLocale), [dateLocale]);
@@ -691,8 +692,14 @@ export function AteneoGroupMembersPanel({ groupId }: AteneoGroupMembersPanelProp
                   >
                     <p className="truncate text-scale-3 font-semibold text-[var(--heading-primary)]">{topic.title}</p>
                     <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
-                      {t("membersPanel.moderation.topicBy", { name: authorName, date: formatDate(topic.deletedAt) })}
+                      {t("membersPanel.moderation.topicBy", { name: authorName })}
                     </p>
+                    <AteneoRemovalDetails
+                      removedBy={topic.removedBy}
+                      reason={topic.reason}
+                      deletedAt={topic.deletedAt}
+                      className="mt-1"
+                    />
                     <p className="mt-1 text-scale-1 text-[var(--text-secondary)]">
                       {isLoadingRemovedTopicPreviewId === topic.topicId
                         ? t("membersPanel.moderation.opening")
@@ -735,8 +742,14 @@ export function AteneoGroupMembersPanel({ groupId }: AteneoGroupMembersPanelProp
                       {comment.contentPreview || t("membersPanel.moderation.emptyComment")}
                     </p>
                     <p className="mt-1 text-scale-2 text-[var(--text-secondary)]">
-                      {t("membersPanel.moderation.commentBy", { name: authorName, date: formatDate(comment.deletedAt) })}
+                      {t("membersPanel.moderation.commentBy", { name: authorName })}
                     </p>
+                    <AteneoRemovalDetails
+                      removedBy={comment.removedBy}
+                      reason={comment.reason}
+                      deletedAt={comment.deletedAt}
+                      className="mt-1"
+                    />
                   </div>
 
                   <button
@@ -805,6 +818,8 @@ export function AteneoGroupMembersPanel({ groupId }: AteneoGroupMembersPanelProp
           isOpen
           topic={removedTopicPreview.topic}
           deletedAt={removedTopicPreview.deletedAt}
+          removedBy={removedTopicPreview.removedBy}
+          reason={removedTopicPreview.reason}
           onClose={() => setRemovedTopicPreview(null)}
         />
       ) : null}
