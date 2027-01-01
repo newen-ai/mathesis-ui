@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { BrandCornerLogo } from "@/components/ui/BrandCornerLogo";
 import { useHasMounted } from "@/lib/utils/use-has-mounted";
@@ -15,6 +16,7 @@ export function LegalDocumentPage({ slug }: { slug: LegalDocumentSlug }) {
   const document = documents?.[slug];
   const otherSlug: LegalDocumentSlug = slug === "terms" ? "privacy" : "terms";
   const hasMounted = useHasMounted();
+  const router = useRouter();
 
   if (!hasMounted) {
     // Same empty shell on the server and in the first client render: the copy depends on the stored language.
@@ -33,7 +35,8 @@ export function LegalDocumentPage({ slug }: { slug: LegalDocumentSlug }) {
       window.history.back();
       return;
     }
-    window.location.assign("/");
+    // router.push keeps the basePath, which a raw location change would drop.
+    router.push("/");
   };
 
   return (
