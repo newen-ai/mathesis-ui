@@ -54,8 +54,8 @@ describe("link preview utils", () => {
       ok: true,
       json: async () => ({
         data: {
-          url: "https://example.com/",
-          hostname: "example.com",
+          url: "https://vimeo.com/123",
+          hostname: "vimeo.com",
           title: "Example",
           description: null,
           imageUrl: null,
@@ -66,8 +66,8 @@ describe("link preview utils", () => {
 
     vi.stubGlobal("fetch", fetchMock);
 
-    const preview = await fetchLinkPreview("https://example.com");
-    expect(preview?.hostname).toBe("example.com");
+    const preview = await fetchLinkPreview("https://vimeo.com/123");
+    expect(preview?.hostname).toBe("vimeo.com");
   });
 
   it("returns null on non-ok response", async () => {
@@ -78,6 +78,15 @@ describe("link preview utils", () => {
       })
     );
 
+    await expect(fetchLinkPreview("https://vimeo.com/123")).resolves.toBeNull();
+  });
+
+  it("does not ask the server for links without a card", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
     await expect(fetchLinkPreview("https://example.com")).resolves.toBeNull();
+    await expect(fetchLinkPreview("http://[::1]/")).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
