@@ -206,3 +206,28 @@ describe("MensajesPage history pagination", () => {
     expect(await screen.findByText("Mensaje m0")).toBeInTheDocument();
   });
 });
+
+describe("MensajesPage composer on mobile", () => {
+  afterEach(() => {
+    delete (HTMLTextAreaElement.prototype as { scrollHeight?: number }).scrollHeight;
+  });
+
+  it("gives the message field a full line when a conversation opens", async () => {
+    stubViewport(true);
+    // jsdom has no layout: mimic a browser, where a textarea inside a hidden footer measures 0.
+    Object.defineProperty(HTMLTextAreaElement.prototype, "scrollHeight", {
+      configurable: true,
+      get(this: HTMLTextAreaElement) {
+        return this.closest("footer")?.className.includes("hidden md:block") ? 0 : 41;
+      }
+    });
+
+    render(<MensajesPage />);
+    await advance(LIST_DELAY_MS + 50);
+    fireEvent.click((await screen.findAllByText("Ana Test"))[0].closest("button")!);
+    await advance(100);
+
+    const field = screen.getByPlaceholderText(/mensaje/i) as HTMLTextAreaElement;
+    expect(field.style.height).toBe("41px");
+  });
+});
