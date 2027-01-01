@@ -1,6 +1,6 @@
 import "@/lib/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() } }));
 const pathnameRef = vi.hoisted(() => ({ current: "/login" }));
@@ -101,6 +101,95 @@ describe("BugReportWidget position by route", () => {
   it("stays at the bottom-right on other mobile routes, including a group page", () => {
     const anchor = renderOnPhone("/ateneo/groups/g1");
     expect(anchor.style.left).toBe(`${PHONE_WIDTH - 16 - 56}px`);
+  });
+});
+
+describe("BugReportWidget drag on touch screens", () => {
+  const PHONE_WIDTH = 390;
+  const PHONE_HEIGHT = 800;
+
+  // jsdom 25 has no PointerEvent: without it fireEvent drops clientX/clientY and pointerId.
+  class TestPointerEvent extends MouseEvent {
+    readonly pointerId: number;
+    readonly pointerType: string;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+      this.pointerType = init.pointerType ?? "";
+    }
+  }
+
+  beforeEach(() => {
+    vi.stubGlobal("PointerEvent", window.PointerEvent ?? TestPointerEvent);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function renderOnPhone(pathname: string) {
+    pathnameRef.current = pathname;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: PHONE_WIDTH });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: PHONE_HEIGHT });
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    render(<BugReportWidget />);
+    const button = screen.getByRole("button", { name: "Abrir reportar bug" });
+    // jsdom has no layout nor pointer capture: the button sits where its anchor's inline style puts it.
+    button.getBoundingClientRect = () => {
+      const anchor = button.parentElement as HTMLElement;
+      const left = parseFloat(anchor.style.left) || 0;
+      const top = parseFloat(anchor.style.top) || 0;
+      return { left, top, width: 56, height: 56, right: left + 56, bottom: top + 56, x: left, y: top } as DOMRect;
+    };
+    button.setPointerCapture = vi.fn();
+    button.releasePointerCapture = vi.fn();
+    button.hasPointerCapture = vi.fn().mockReturnValue(true);
+    return { button, anchor: button.parentElement as HTMLElement };
+  }
+
+  const touch = (clientX: number, clientY: number) => ({ pointerId: 1, pointerType: "touch", clientX, clientY });
+
+  it("opts out of browser touch scrolling so a finger drag is not cancelled", () => {
+    const { button } = renderOnPhone("/ateneo");
+    expect(button.className).toContain("touch-none");
+  });
+
+  it("follows a finger drag and snaps to the nearest corner", () => {
+    const { button, anchor } = renderOnPhone("/ateneo");
+    const start = button.getBoundingClientRect();
+
+    fireEvent.pointerDown(button, touch(start.left + 28, start.top + 28));
+    fireEvent.pointerMove(button, touch(100, 200));
+    fireEvent.pointerMove(button, touch(60, 150));
+    fireEvent.pointerUp(button, touch(60, 150));
+    fireEvent.click(button);
+
+    expect(anchor.style.left).toBe("16px");
+    expect(anchor.style.top).toBe("80px");
+    expect(screen.queryByRole("button", { name: "Cerrar reportar bug" })).toBeNull();
+  });
+
+  it("still opens the form on a short tap", () => {
+    const { button } = renderOnPhone("/ateneo");
+    const start = button.getBoundingClientRect();
+
+    fireEvent.pointerDown(button, touch(start.left + 28, start.top + 28));
+    fireEvent.pointerMove(button, touch(start.left + 30, start.top + 30));
+    fireEvent.pointerUp(button, touch(start.left + 30, start.top + 30));
+    fireEvent.click(button);
+
+    expect(screen.getAllByRole("button", { name: "Cerrar reportar bug" }).length).toBeGreaterThan(0);
+  });
+
+  it("stays pinned and scroll-friendly on routes with a fixed corner", () => {
+    const { button, anchor } = renderOnPhone("/ateneo/groups");
+    expect(button.className).not.toContain("touch-none");
+
+    fireEvent.pointerDown(button, touch(44, 700));
+    fireEvent.pointerMove(button, touch(300, 100));
+    fireEvent.pointerUp(button, touch(300, 100));
+
+    expect(anchor.style.left).toBe("16px");
   });
 });
 
