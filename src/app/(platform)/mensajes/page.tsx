@@ -6,6 +6,7 @@ import { AppCard } from "@/components/ui/AppCard";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { UserProfileLink } from "@/components/ui/UserProfileLink";
 import { ModulePage } from "../_components/ModulePage";
+import { computeComposerHeight } from "./composerHeight";
 import { getMyProfileIdentity, searchProfiles } from "@/lib/api/profile";
 import { getTwoInitials } from "@/lib/utils/name";
 import {
@@ -294,18 +295,20 @@ export default function MensajesPage() {
     }
 
     const computed = window.getComputedStyle(element);
-    const lineHeight = Number.parseFloat(computed.lineHeight) || 20;
-    const paddingTop = Number.parseFloat(computed.paddingTop) || 0;
-    const paddingBottom = Number.parseFloat(computed.paddingBottom) || 0;
-    const borderTop = Number.parseFloat(computed.borderTopWidth) || 0;
-    const borderBottom = Number.parseFloat(computed.borderBottomWidth) || 0;
-    const maxHeight =
-      lineHeight * COMPOSER_MAX_LINES + paddingTop + paddingBottom + borderTop + borderBottom;
-
     element.style.height = "auto";
-    const nextHeight = Math.min(element.scrollHeight, maxHeight);
-    element.style.height = `${nextHeight}px`;
-    element.style.overflowY = element.scrollHeight > maxHeight ? "auto" : "hidden";
+    const { height, overflowY } = computeComposerHeight(
+      {
+        scrollHeight: element.scrollHeight,
+        lineHeight: Number.parseFloat(computed.lineHeight) || 20,
+        paddingTop: Number.parseFloat(computed.paddingTop) || 0,
+        paddingBottom: Number.parseFloat(computed.paddingBottom) || 0,
+        borderTop: Number.parseFloat(computed.borderTopWidth) || 0,
+        borderBottom: Number.parseFloat(computed.borderBottomWidth) || 0
+      },
+      COMPOSER_MAX_LINES
+    );
+    element.style.height = height === null ? "" : `${height}px`;
+    element.style.overflowY = overflowY;
   }, []);
 
   const selectedThread = useMemo(
@@ -1048,9 +1051,10 @@ export default function MensajesPage() {
     updateJumpToLatest();
   }, [selectedMessages, updateJumpToLatest]);
 
+  // On mobile the footer is hidden until a conversation opens, so measure again when it shows up.
   useEffect(() => {
     adjustComposerTextareaHeight(composerTextareaRef.current);
-  }, [adjustComposerTextareaHeight, draftMessage]);
+  }, [adjustComposerTextareaHeight, draftMessage, mobileActivePanel, selectedThreadId]);
 
   useEffect(() => {
     const footer = composerFooterRef.current;
