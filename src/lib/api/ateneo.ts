@@ -139,14 +139,20 @@ export type ListAteneoGroupExpulsionsData = {
   expulsions: AteneoGroupExpulsion[];
 };
 
-export type AteneoRemovedTopic = {
+// Who removed an item and the reason they wrote (latest moderation removal). Optional while older backends are deployed.
+export type AteneoRemovalInfo = {
+  removedBy?: AteneoUserSummary | null;
+  reason?: string | null;
+};
+
+export type AteneoRemovedTopic = AteneoRemovalInfo & {
   topicId: string;
   title: string;
   author: AteneoUserSummary;
   deletedAt: string;
 };
 
-export type AteneoRemovedComment = {
+export type AteneoRemovedComment = AteneoRemovalInfo & {
   commentId: string;
   topicId: string;
   contentPreview: string;
@@ -171,7 +177,7 @@ export type GetAteneoTopicData = {
   topic: AteneoTopic;
 };
 
-export type GetRemovedAteneoTopicPreviewData = {
+export type GetRemovedAteneoTopicPreviewData = AteneoRemovalInfo & {
   topic: AteneoTopic;
   deletedAt: string;
 };
